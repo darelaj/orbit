@@ -2,6 +2,12 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Scanner protocol pin update, 2026-11-14
+
+Reported `[reader:unsupported_version]` on v0.19.0. Official v0.20.0 (published 2026-11-12) updates the protocol decoder; reviewed CLI, stdout markers, schema-4 export and additive fields against the prior tag. Download-only setup verified the official Packet Monitor asset: 12,358,656 bytes, SHA-256 `ce4a5bb00ba0c3d681772d9151ac2332934dd1b497926c3d7994f40c2a94cd9d`. No native reader, Administrator prompt or personal capture was started. Real-game compatibility still requires owner retry; a pin update alone does not establish it.
+
+All 19 Node scanner tests passed, including Windows helper parsing/bootstrap, pin rejection, additive schema fields, projection, partial output, lifecycle/cleanup and loopback API protections. First restricted run could not connect to loopback; rerun with local-network access passed (`.cache/scanner-020-tests.log`). No UI/type/build rerun for this backend pin change. New export fields stay outside supported progression/active inventory; earlier profile catalogue review remains historical.
+
 ## O-11h workflow acceptance, 2026-11-13
 
 Five real-App acceptance tests passed (two existing, three added), plus strict TypeScript. New synthetic cases cover owned-character baseline → minimum SPD 134 then maximize CDM → compare/save → confirmed speed snapshot → independent storage/reload; profile edits and reimport invalidate late Worker callbacks; legacy imports retain missing progression and invalid replacements preserve the prior inventory. Independent expectations reject SPD 133.9 despite higher CDM, exclude another character's equipped relic, ignore preview/reroll fields, and select SPD 134/CDM 210 from base SPD 101/CDM 50. Existing CV/transaction-abort tests remain in the focused file. Test synchronization now waits for enabled import controls; no application behavior changed.

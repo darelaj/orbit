@@ -6,7 +6,7 @@ import pin from './scanner-pin.json' with { type: 'json' };
 export const ENGINE = Object.freeze({
   ...pin,
   name: 'reliquary-archiver-pktmon-x64.exe',
-  url: 'https://github.com/IceDynamix/reliquary-archiver/releases/download/v0.19.0/reliquary-archiver-pktmon-x64.exe',
+  url: `https://github.com/IceDynamix/reliquary-archiver/releases/download/v${pin.version}/reliquary-archiver-pktmon-x64.exe`,
 });
 export function enginePath(root) { return join(root, '.cache', 'scanner', ENGINE.version, ENGINE.name); }
 export function verifyEngineBytes(bytes) {

@@ -150,6 +150,14 @@ test('projection preserves fractional active/preview values and strips unrelated
   assert.throws(() => projectExport(JSON.stringify({ ...fixture, relics: Array(10001).fill(record) })), /limit/);
 });
 
+test('v0.20 additive export fields do not become active relics or supported progression', () => {
+  const raw = { ...fixture, build: '0.19.0', recon_relics: [123], characters: [{ id: '1308', ability_version: 1, affinitive_eidolons: [2], traces: { stat_1: true, elation_debt: true } }] };
+  const result = JSON.parse(projectExport(JSON.stringify(raw)));
+  assert.deepEqual(result.relics, JSON.parse(projectExport(JSON.stringify(fixture))).relics);
+  assert.deepEqual(result.characters, [{ id: '1308', ability_version: 1, traces: { stat_1: true } }]);
+  assert.ok(!Object.hasOwn(result, 'recon_relics'));
+});
+
 test('projection forwards only supported progression and preserves roster omission', async () => {
   const raw = JSON.parse(await readFile(new URL('./fixtures/character-export.json', import.meta.url), 'utf8'));
   const result = JSON.parse(projectExport(JSON.stringify(raw)));

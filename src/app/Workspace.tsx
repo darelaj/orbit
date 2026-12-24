@@ -41,8 +41,8 @@ export function ScannerGuide() {
   const card = 'grid gap-1 rounded-2xl bg-soft p-4 no-underline hover:bg-line';
   return <div className="grid gap-3 text-muted">
     <h2 className="text-2xl font-bold text-ink">Read your full inventory</h2>
-    <ol className="grid list-decimal gap-1.5 pl-5"><li>Start Orbit with <code>npm.cmd start</code>.</li><li>Open HSR and stay on Click to Start.</li><li>In Inventory, open the scan panel at the top and choose Scan inventory.</li><li>Approve the Windows prompt, then enter the game.</li></ol>
-    <p>Orbit installs the scanner and keeps it up to date. Already have an export? Import the JSON file from either scanner below. A UID alone only shows a public showcase, not your full inventory.</p>
+    <ol className="grid list-decimal gap-1.5 pl-5"><li>On your Windows PC, open HSR and stay on Click to Start.</li><li>In Inventory, open the scan panel at the top and follow its steps.</li><li>Approve the Windows prompt, then enter the game.</li></ol>
+    <p>Orbit gets the scanner for you and uses the newest compatible version. Already have an export? Import the JSON file from either scanner below. A UID alone only shows a public showcase, not your full inventory.</p>
     <div className="grid gap-3 sm:grid-cols-2"><a className={card} href="https://github.com/IceDynamix/reliquary-archiver" target="_blank" rel="noreferrer"><strong className="text-ink">Reliquary Archiver</strong><span className="text-sm">Reads game traffic, exact decimals</span></a><a className={card} href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer"><strong className="text-ink">Kel-Z HSR Scanner</strong><span className="text-sm">Reads the screen</span></a></div>
     <p>Your inventory stays in this browser. Download a backup before you clear browser data.</p>
     <p className="text-sm">Kel-Z reads the screen, so its exports lack hidden SPD decimals. Reliquary exports keep them.</p>

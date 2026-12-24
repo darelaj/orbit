@@ -170,7 +170,7 @@ This track does not block or expand O-11. Stabilize and obtain owner acceptance 
 
 Status: planning only, requested 2026-11-06. This document does not authorize implementation, installation, capture, publishing, infrastructure purchases or changes to the current scanner boundary. No Companion installer or hosted-to-local connection exists yet. Last priority: do not start O-10 feasibility, packaging or deployment until the readiness gate below is met and the owner asks to proceed.
 
-### Scan options researched 2026-12-24 (owner decision pending)
+### Scan options researched 2026-12-24 (A chosen and implemented; nothing deployed)
 
 A hosted page cannot read game traffic, and no copied link contains the relic inventory (SOURCES). Something must run on the player's Windows PC. Orbit already works as a static site: a build served without the scanner API kept its features, and only the scan panel was unavailable.
 
@@ -180,7 +180,7 @@ A hosted page cannot read game traffic, and no copied link contains the relic in
 | B. Live link to Reliquary | Install and open Reliquary, allow the browser prompt | Little code and live updates, proven by Fribbels. Depends on Reliquary's message format, its open listener and browser support. |
 | C. Orbit Companion (O-10a to O-10h) | Install once, then one button | Best experience and most work: installer, signing, pairing and updates. |
 
-A does not need the transport proof below. It also gives B and C a fallback. The scan panel must stop telling hosted visitors to run `npm.cmd start`.
+A does not need the transport proof below. It also gives B and C a fallback. Its main risk is that it resembles ClickFix scams: security software may block it and careful players may distrust it. If that happens in practice, prefer B or C.
 
 ### Core-feature readiness gate
 

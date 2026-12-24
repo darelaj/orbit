@@ -193,6 +193,13 @@ Automatic updates (owner request, 2026-12-24) may replace the active engine with
 - Each job keeps the engine it started with; the elevated helper verifies the size and digest passed for that job. Downloads never start a scan or request elevation.
 - v0.21.0 records warp history. The helper points its data directory at `data` inside the run folder, which Orbit deletes with everything in it.
 
+**Scan without the local server.** `public/scan.ps1` is a static file for hosted or offline-server use. The scan panel shows `irm <this site>/scan.ps1 | iex`; the result returns through **Paste scan** and the normal validation, preview and Replace steps.
+
+- It tries the newest official release under the same version, digest, size and marker rules as above, else the pinned baseline. It has no rejected-version memory or rollback. Every run downloads the reader into a temporary folder and deletes that folder.
+- It embeds exact copies of `server/scan-worker.ps1` and the values in `scanner-pin.json`; a test fails when they differ. Change them together. Only that helper is elevated. Keep the script ASCII.
+- The raw export is passed on unparsed to keep exact decimals, so clipboard and `Downloads/orbit-scan.json` include account metadata such as the UID. Orbit drops it on import. The clipboard entry asks Windows to skip history and cloud sync.
+- "Copy a command from a website into PowerShell" is also the ClickFix malware pattern, so Defender may block it on some PCs. Never obfuscate the script or advise turning protection off; the fallback is running Reliquary and importing its JSON.
+
 `npm.cmd start` builds, reserves the origin, verifies/provisions on Windows x64 and enables controls; `npm.cmd run scanner:setup` only provisions. Dev/preview are frontend-only and show connection guidance. Helpers use a process-scoped policy; no global Windows policy changes. No capture starts during install, startup, health checks, build or tests.
 
 API requires valid Host/Origin, no CORS and a per-runtime random token on all job/result requests:

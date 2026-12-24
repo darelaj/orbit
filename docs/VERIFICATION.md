@@ -2,6 +2,16 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Scan with PowerShell and paste, 2026-12-24
+
+102 Vitest tests, 29 Node server tests, strict typecheck and the production build passed. The new Node tests run the real script text in Windows PowerShell 5.1 with network, elevation and clipboard replaced: exact export text, newer and fallback engines, an altered download (never elevated), a denied prompt, an incomplete scan, a blocked clipboard and temporary-file cleanup. UI tests cover copy, wrong clipboard contents, unsupported schema, paste to saved inventory and the Ctrl+V fallback.
+
+The panel was checked in the browser on a static host at 1280 and 390px dark, and beside the local server at 390px light: no overflow or contrast failures.
+
+Microsoft Defender's file scan of `scan.ps1` found no threats. Defender did block one local test command as `Trojan:Win32/ClickFix.DBD!MTB`; that command line contained a stubbed elevation call plus `irm | iex`. The test was not retried in another form.
+
+Not covered: the copied command on a real PC from start to finish, the real GitHub download through PowerShell, UAC, a real clipboard, the size of a real export, and how Defender treats the command itself.
+
 ## Showcase redesign with Tailwind, 2026-12-24
 
 100 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. The new test covers banner totals and their Partial label. Assertions changed only for new punctuation, one new wrapper element and the relic image fallback text; no test was removed. `src/domain`, `src/storage`, `src/workers` and `server` are unchanged. CSS is 35.6 kB (7.6 kB gzip); the initial script is about 310 kB.

@@ -96,9 +96,9 @@ test('frontend-only runtime failure offers reconnect without starting native wor
   const fetcher = vi.fn().mockRejectedValue(new Error('Unavailable')); vi.stubGlobal('fetch', fetcher);
   const preview = vi.fn(); const user = userEvent.setup();
   const { unmount } = render(<ScannerPanel disabled={false} onPreview={preview} onBusy={() => {}} />);
-  await screen.findByText(/only works when Orbit runs from its own server/);
+  await screen.findByText(/For one-click scans/);
   await user.click(screen.getByRole('button', { name: 'Reconnect scanner' }));
-  await screen.findByText(/only works when Orbit runs from its own server/);
+  await screen.findByText(/For one-click scans/);
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(fetcher.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
   unmount(); expect(fetcher.mock.calls.every(([, init]) => init.signal.aborted)).toBe(true);
@@ -126,4 +126,39 @@ test('status decoder rejects unknown states and malformed job IDs', () => {
   expect(decodeScannerStatus(valid).job?.id).toBe(id);
   expect(() => decodeScannerStatus({ ...valid, job: { ...valid.job, state: 'complete' } })).toThrow('Invalid scan state');
   expect(() => decodeScannerStatus({ ...valid, job: { ...valid.job, id: '../secret' } })).toThrow('Invalid scan state');
+});
+test('without a local server, the PowerShell result is pasted, checked and previewed before anything is saved', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+  vi.mocked(loadInventory).mockResolvedValue(prior); vi.mocked(saveInventory).mockReset();
+  const user = userEvent.setup();
+  render(<InventoryWorkspace visible onInventory={() => {}} />);
+  await screen.findByText('2 of 2 imported relics');
+  await user.click(screen.getByText('Scan inventory from HSR'));
+  await user.click(await screen.findByRole('button', { name: 'Copy command' }));
+  expect(await navigator.clipboard.readText()).toBe(`irm ${location.origin}/scan.ps1 | iex`);
+  // Pasting the command itself is the likely mistake.
+  await user.click(screen.getByRole('button', { name: 'Paste scan' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('no scan in it');
+  await navigator.clipboard.writeText(JSON.stringify({ ...fixture, version: 3 }));
+  await user.click(screen.getByRole('button', { name: 'Paste scan' }));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('schema 4'));
+  await navigator.clipboard.writeText(JSON.stringify(fixture));
+  await user.click(screen.getByRole('button', { name: 'Paste scan' }));
+  await screen.findByText(/1 relic from Reliquary/);
+  expect(screen.queryByRole('alert')).toBeNull(); expect(saveInventory).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Paste scan' })).toHaveProperty('disabled', true);
+  await user.click(screen.getByRole('button', { name: 'Replace inventory' }));
+  await screen.findByText('1 of 1 imported relics');
+  expect(vi.mocked(saveInventory).mock.calls[0][0].relics[0].substats[0].value).toBe(2.032);
+});
+test('a blocked clipboard button falls back to Ctrl+V', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+  const user = userEvent.setup(); const preview = vi.fn();
+  render(<ScannerPanel disabled={false} onPreview={preview} onBusy={() => {}} />);
+  vi.spyOn(navigator.clipboard, 'readText').mockRejectedValueOnce(new Error('denied'));
+  await user.click(await screen.findByRole('button', { name: 'Paste scan' }));
+  await user.click(screen.getByLabelText(/press Ctrl\+V/));
+  await user.paste(JSON.stringify(fixture));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(screen.queryByLabelText(/press Ctrl\+V/)).toBeNull();
 });

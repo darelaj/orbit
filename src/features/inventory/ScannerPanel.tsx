@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button } from '../../app/ui';
+import { Alert, Button, More } from '../../app/ui';
+import PowerShellScan from './PowerShellScan';
 import { parseInventory, type Inventory } from '../../domain/inventory';
 import { decodeScannerStatus, scanIsBusy, scannerRequest, scannerSession, type ScannerStatus } from './scanner-api';
 
@@ -77,8 +78,10 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
       if (!abort.signal.aborted) setError(reason instanceof Error ? reason.message : 'Scanner request failed. Reconnect and retry.');
     } finally { actionPending.current = false; if (!abort.signal.aborted) { setActing(false); pollAfterAction.current(); } }
   }
+  const powershell = <PowerShellScan disabled={disabled || busy} onPreview={inventory => callbacks.current.onPreview(inventory)} />;
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
   return <div className="grid max-w-3xl gap-4 wrap-anywhere">
-    {connection === 'connecting' ? <p role="status">Connecting to the scanner…</p> : connection === 'offline' ? <div className="grid justify-items-start gap-4"><p>The scanner only works when Orbit runs from its own server. Close the current one, run <code>npm.cmd start</code> in the Orbit folder, then reconnect.</p><Button onClick={() => setReconnect(value => value + 1)}>Reconnect scanner</Button></div> : runtime && <>
+    {connection === 'connecting' ? <p role="status">Connecting to the scanner…</p> : connection === 'offline' ? <>{powershell}{local && <div className="grid justify-items-start gap-3 border-t border-line pt-4"><p>For one-click scans, close this Orbit server, run <code>npm.cmd start</code> in the Orbit folder, then reconnect.</p><Button onClick={() => setReconnect(value => value + 1)}>Reconnect scanner</Button></div>}</> : runtime && <>
       {!runtime.supported ? <p>Scanning needs Windows x64. You can still import a JSON file on this device.</p> : !runtime.installed ? <p>The scanner is not installed. Check your internet connection, then choose Check for updates or restart Orbit.</p> : null}
       <ol className="grid list-decimal gap-1.5 pl-5"><li>Open HSR and stay on <strong>Click to Start</strong>.</li><li>Choose <strong>Scan inventory</strong> and approve the Windows prompt.</li><li>Enter the game when Orbit says it is listening. You have 120 seconds.</li></ol>
       <p className="rounded-2xl bg-soft px-5 py-3.5 text-lg font-medium" role={runtime.job?.state === 'failed' ? 'alert' : 'status'}>{reviewedId === runtime.job?.id && runtime.job?.state === 'cancelled' ? disabled ? 'Scan received. Check the summary below, then replace your inventory.' : 'Ready to scan.' : runtime.job?.message || 'Ready to scan.'}</p>
@@ -93,6 +96,7 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
         {runtime.update.canRollBack && <Button disabled={busy || updating} onClick={() => void run('rollback')}>Use previous version</Button>}
       </div>}
       <p className="text-sm text-muted">Nothing is saved until you confirm. Only the scanner itself runs as Administrator, and only during a scan.</p>
+      <More title="Scan with PowerShell instead">{powershell}</More>
     </>}
     {disabled && !reviewedId && <p>Finish the current import first.</p>}
     {error && <Alert>{error}</Alert>}

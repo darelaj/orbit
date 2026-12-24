@@ -384,3 +384,75 @@ test('every catalogued character has a bundled icon', async () => {
   const icons = await readdir(new URL('../public/assets/hsr/character/', import.meta.url));
   assert.deepEqual(icons.sort(), Object.keys(characters).map(id => `${id}.webp`).sort());
 });
+
+const scanScript = await readFile(new URL('../public/scan.ps1', import.meta.url), 'utf8');
+test('the scan command carries the reviewed engine and the same Administrator helper as the local server', async () => {
+  const [, version, bytes, sha256] = /version = '([^']+)'; bytes = (\d+); sha256 = '([0-9a-f]{64})'/.exec(scanScript);
+  assert.deepEqual({ version, bytes: Number(bytes), sha256 }, { version: ENGINE.version, bytes: ENGINE.bytes, sha256: ENGINE.sha256 });
+  const worker = await readFile(new URL('../server/scan-worker.ps1', import.meta.url), 'utf8');
+  assert.equal(/\$worker = @'\n([\s\S]*?)\n'@\n/.exec(scanScript)[1], worker.trimEnd());
+  assert.match(scanScript, /^[\x00-\x7f]*$/);
+});
+// Runs the real script text the way the copied command does. Network, elevation and clipboard are replaced.
+async function runScanCommand(t, { state, denied = false, latest = null, tamper = false, clipboard = true }) {
+  const root = await workspace(t);
+  await mkdir(join(root, 'Downloads')); await mkdir(join(root, 'temp'));
+  const baseline = Buffer.from('baseline engine');
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const script = scanScript.replace(ENGINE.sha256, digest(baseline)).replace(`bytes = ${ENGINE.bytes}`, `bytes = ${baseline.length}`)
+    .replace('[Windows.Forms.Clipboard]::SetDataObject($data, $true, 10, 200)', clipboard ? "[IO.File]::WriteAllText((Join-Path $env:USERPROFILE 'clipboard.txt'), $data.GetData('UnicodeText')); [IO.File]::WriteAllText((Join-Path $env:USERPROFILE 'formats.txt'), ($data.GetFormats() -join ','))" : "throw 'blocked'");
+  assert.ok(!script.includes('Clipboard]::SetDataObject'));
+  const export4 = JSON.stringify({ ...fixture, relics: [{ ...record, name: 'Caf\u00e9 \u2605', substats: [{ key: 'SPD', value: 2.0320000001 }] }] });
+  await writeFile(join(root, 'script.ps1'), script); await writeFile(join(root, 'export.json'), export4);
+  await writeFile(join(root, 'baseline.bin'), tamper ? 'baseline-engine' : baseline); await writeFile(join(root, 'latest.bin'), latest?.bytes ?? '');
+  await writeFile(join(root, 'release.json'), JSON.stringify({ tag_name: 'v99.0.0', draft: false, prerelease: false, assets: latest ? [{ name: ENGINE.name, size: latest.bytes.length, digest: `sha256:${latest.digest ?? digest(latest.bytes)}` }] : [] }));
+  const harness = `
+$root = '${root.replaceAll("'", "''")}'
+$env:USERPROFILE = $root; $env:TEMP = Join-Path $root 'temp'; $env:TMP = $env:TEMP
+function Invoke-RestMethod { ${latest ? "[IO.File]::ReadAllText((Join-Path $root 'release.json')) | ConvertFrom-Json" : "throw 'offline'"} }
+function Invoke-WebRequest { param([switch]$UseBasicParsing, $Uri, $OutFile) Write-Host "GET $Uri"; Copy-Item (Join-Path $root $(if ($Uri -like '*v99.0.0*') { 'latest.bin' } else { 'baseline.bin' })) $OutFile }
+function Start-Process { param($FilePath, $Verb, $WindowStyle, [switch]$PassThru, $ArgumentList)
+  Write-Host "ELEVATE $Verb"
+  ${denied ? "throw 'cancelled'" : ''}
+  $settings = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($ArgumentList[-1])) | ConvertFrom-Json
+  Write-Host "ENGINE $([IO.File]::ReadAllText($settings.engine).Substring(0, 8))"
+  if (-not (Test-Path -LiteralPath $ArgumentList[5].Trim('"'))) { throw 'worker missing' }
+  Copy-Item (Join-Path $root 'export.json') (Join-Path $settings.directory 'output.json')
+  [IO.File]::WriteAllText((Join-Path $settings.directory 'status.json'), '${JSON.stringify(state ?? {})}')
+  [pscustomobject]@{ Handle = 1; HasExited = $true } }
+$before = $ErrorActionPreference
+[IO.File]::ReadAllText((Join-Path $root 'script.ps1')) | Invoke-Expression
+Write-Host "SESSION $($before -eq $ErrorActionPreference)"`;
+  const result = spawnSync(join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(harness, 'utf16le').toString('base64')], { windowsHide: true, encoding: 'utf8', timeout: 60000 });
+  const read = name => readFile(join(root, name), 'utf8').catch(() => null);
+  assert.match(result.stdout, /SESSION True/, result.stderr);
+  assert.deepEqual(await readdir(join(root, 'temp')), [], 'temporary files are removed');
+  return { out: result.stdout, export4, copied: await read('clipboard.txt'), formats: await read('formats.txt'), saved: await read('Downloads/orbit-scan.json') };
+}
+const windowsOnly = { skip: process.platform !== 'win32' };
+const markers = Buffer.from('newer engine exit-after-capture no-update headless listening with a timeout finished initialization not supported yet');
+test('scan command copies and saves the exact export, and stays out of clipboard history', windowsOnly, async t => {
+  const run = await runScanCommand(t, { state: { state: 'complete', reason: '' } });
+  assert.equal(run.copied, run.export4); assert.equal(run.saved, run.export4);
+  assert.match(run.formats, /ExcludeClipboardContentFromMonitorProcessing/);
+  assert.match(run.out, /ENGINE baseline/); assert.match(run.out, /choose Paste scan/);
+});
+test('scan command uses a newer verified engine, and falls back when it is altered or incompatible', windowsOnly, async t => {
+  const state = { state: 'complete', reason: '' };
+  assert.match((await runScanCommand(t, { state, latest: { bytes: markers } })).out, /ENGINE newer en/);
+  assert.match((await runScanCommand(t, { state, latest: { bytes: markers, digest: '0'.repeat(64) } })).out, /ENGINE baseline/);
+  assert.match((await runScanCommand(t, { state, latest: { bytes: Buffer.from('newer engine without markers') } })).out, /ENGINE baseline/);
+});
+test('scan command never elevates an altered engine and copies nothing after a failed scan', windowsOnly, async t => {
+  const altered = await runScanCommand(t, { state: { state: 'complete' }, tamper: true });
+  assert.match(altered.out, /did not pass its check/); assert.doesNotMatch(altered.out, /ELEVATE/);
+  const partial = await runScanCommand(t, { state: { state: 'incomplete', reason: 'initialization_missing' } });
+  assert.match(partial.out, /No complete inventory arrived/);
+  const denied = await runScanCommand(t, { denied: true });
+  assert.match(denied.out, /approve the prompt/);
+  for (const run of [altered, partial, denied]) { assert.equal(run.copied, null); assert.equal(run.saved, null); }
+});
+test('scan command points to the saved file when the clipboard is blocked', windowsOnly, async t => {
+  const run = await runScanCommand(t, { state: { state: 'complete' }, clipboard: false });
+  assert.match(run.out, /Import the file below/); assert.equal(run.saved, run.export4);
+});

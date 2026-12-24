@@ -22,11 +22,11 @@ export default function PowerShellScan({ disabled, onPreview }: { disabled: bool
   }
   return <div className="grid gap-4">
     <ol className="grid list-decimal gap-3 pl-5">
-      <li>On the Windows PC where you play, open HSR and stay on <strong>Click to Start</strong>.</li>
+      <li>On the Windows PC where you play, open HSR and stay on <strong>Click to Start</strong>. Already in the game? You can log out after step 3.</li>
       <li>Open <strong>Windows PowerShell</strong> from the Start menu, paste this command and press Enter.
         <div className="mt-2 flex flex-wrap items-center gap-3"><code className="min-w-0 rounded-2xl bg-soft px-4 py-3 select-all">{command}</code>
           <Button onClick={() => { navigator.clipboard.writeText(command).then(() => setCopied(true), () => setError('Could not copy. Select the command and press Ctrl+C.')); }}>{copied ? 'Command copied' : 'Copy command'}</Button></div></li>
-      <li>Approve the Windows prompt. Enter the game when PowerShell says it is listening.</li>
+      <li>Approve the Windows prompt. When PowerShell says it is listening, enter the game. You have 5 minutes.</li>
       <li>When PowerShell says Done, come back and choose <strong>Paste scan</strong>.</li>
     </ol>
     <div><Button variant="primary" disabled={disabled} onClick={() => void paste()}>Paste scan</Button></div>

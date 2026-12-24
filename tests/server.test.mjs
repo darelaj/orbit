@@ -361,7 +361,7 @@ test('real loopback HTTP rejects foreign origins/hosts, unauthenticated commands
   const policy=response.headers.get('Content-Security-Policy');
   const artwork=JSON.parse(await readFile(new URL('../src/data/character-art.json',import.meta.url),'utf8'));
   assert.ok(policy.includes(`img-src 'self' data: blob: https://raw.githubusercontent.com/Mar-7th/StarRailRes/${artwork.pin}/image/character_portrait/;`));
-  assert.ok(policy.includes("connect-src 'self';"));
+  assert.ok(policy.includes("connect-src 'self' ws://127.0.0.1:23313;"));
   assert.ok(!policy.includes('img-src *'));
   const { token } = await response.json(); assert.equal(token.length, 64);
   assert.equal((await call('/api/scanner/status', { headers })).status, 401);

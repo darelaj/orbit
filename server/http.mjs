@@ -13,7 +13,7 @@ export function createOrbitServer({ scanner, dist }) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${portraitSource}; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`);
+    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${portraitSource}; connect-src 'self' ws://127.0.0.1:23313; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`);
     const json = (code, value) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(value)); };
     const expectedHost = `127.0.0.1:${server.address()?.port}`;
     const origin = `http://${expectedHost}`;

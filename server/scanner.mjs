@@ -15,8 +15,8 @@ class ScanError extends Error { constructor(message, reason) { super(message); t
 const messages = {
   permission: 'Approve the Windows prompt to start the scanner.',
   starting: 'Starting the scanner. Stay on Click to Start.',
-  capturing: 'Listening. Enter the game now. You have 120 seconds.',
-  discarding: 'Discarded. Waiting for the scanner to finish, up to 120 seconds.',
+  capturing: 'Listening. Enter the game now, or log out and in again. You have 5 minutes.',
+  discarding: 'Discarded. Waiting for the scanner to finish, up to 5 minutes.',
   ready: 'Scan received. Review it before replacing your inventory.',
   cancelled: 'That scan is closed. You can start a new one.',
   expired: 'This scan expired after five minutes. Scan again.',

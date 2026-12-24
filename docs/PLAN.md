@@ -170,7 +170,7 @@ This track does not block or expand O-11. Stabilize and obtain owner acceptance 
 
 Status: planning only, requested 2026-11-06. This document does not authorize implementation, installation, capture, publishing, infrastructure purchases or changes to the current scanner boundary. No Companion installer or hosted-to-local connection exists yet. Last priority: do not start O-10 feasibility, packaging or deployment until the readiness gate below is met and the owner asks to proceed.
 
-### Scan options researched 2026-12-24 (A chosen and implemented; nothing deployed)
+### Scan options researched 2026-12-24 (A and B implemented; nothing deployed)
 
 A hosted page cannot read game traffic, and no copied link contains the relic inventory (SOURCES). Something must run on the player's Windows PC. Orbit already works as a static site: a build served without the scanner API kept its features, and only the scan panel was unavailable.
 
@@ -181,6 +181,8 @@ A hosted page cannot read game traffic, and no copied link contains the relic in
 | C. Orbit Companion (O-10a to O-10h) | Install once, then one button | Best experience and most work: installer, signing, pairing and updates. |
 
 A does not need the transport proof below. It also gives B and C a fallback. Its main risk is that it resembles ClickFix scams: security software may block it and careful players may distrust it. If that happens in practice, prefer B or C.
+
+B was added on the owner's request to import while already in the game. It is a manual one-time import, not continuous sync. Before deploying, test it from a real HTTPS page in Chrome, Edge and Firefox with the permission allowed and denied.
 
 ### Core-feature readiness gate
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import InventoryWorkspace from './InventoryWorkspace';
 import ScannerPanel from './ScannerPanel';
@@ -161,4 +161,58 @@ test('a blocked clipboard button falls back to Ctrl+V', async () => {
   await user.paste(JSON.stringify(fixture));
   expect(preview).toHaveBeenCalledTimes(1);
   expect(screen.queryByLabelText(/press Ctrl\+V/)).toBeNull();
+});
+class FakeSocket {
+  static last: FakeSocket;
+  onopen = () => {}; onclose = () => {}; onmessage = (_: { data: unknown }) => {}; close = vi.fn();
+  constructor(readonly url: string) { FakeSocket.last = this; }
+}
+async function openLive() {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); })); vi.stubGlobal('WebSocket', FakeSocket);
+  const preview = vi.fn(); const user = userEvent.setup();
+  const view = render(<ScannerPanel disabled={false} onPreview={preview} onBusy={() => {}} />);
+  await user.click(await screen.findByRole('button', { name: 'Get from Reliquary' }));
+  return { preview, user, socket: FakeSocket.last, view };
+}
+test('a running Reliquary hands over one exact inventory and the connection closes', async () => {
+  const { preview, socket } = await openLive();
+  expect(socket.url).toBe('ws://127.0.0.1:23313/ws');
+  act(() => socket.onopen());
+  expect(screen.getByText(/waiting for your account/)).toBeTruthy();
+  act(() => socket.onmessage({ data: JSON.stringify({ event: 'UpdateRelics', data: [] }) }));
+  expect(preview).not.toHaveBeenCalled();
+  act(() => socket.onmessage({ data: JSON.stringify({ event: 'InitialScan', data: fixture }) }));
+  expect(preview).toHaveBeenCalledTimes(1);
+  expect(preview.mock.calls[0][0].relics[0].substats[0].value).toBe(2.032);
+  expect(preview.mock.calls[0][0].precision).toBe('packet');
+  expect(socket.close).toHaveBeenCalledTimes(1);
+  act(() => { socket.onmessage({ data: JSON.stringify({ event: 'InitialScan', data: fixture }) }); socket.onclose(); });
+  expect(preview).toHaveBeenCalledTimes(1); expect(screen.queryByRole('alert')).toBeNull();
+});
+test('live import explains a missing Reliquary, a lost connection and unsupported data', async () => {
+  const { preview, user, socket } = await openLive();
+  act(() => socket.onclose());
+  expect(screen.getByRole('alert').textContent).toContain('Could not reach Reliquary');
+  await user.click(screen.getByRole('button', { name: 'Get from Reliquary' }));
+  expect(screen.queryByRole('alert')).toBeNull();
+  act(() => { FakeSocket.last.onopen(); FakeSocket.last.onclose(); });
+  expect(screen.getByRole('alert').textContent).toContain('closed the connection');
+  await user.click(screen.getByRole('button', { name: 'Get from Reliquary' }));
+  act(() => { FakeSocket.last.onopen(); FakeSocket.last.onmessage({ data: JSON.stringify({ event: 'InitialScan', data: { ...fixture, version: 5 } }) }); });
+  expect(screen.getByRole('alert').textContent).toContain('schema 4');
+  expect(preview).not.toHaveBeenCalled();
+});
+test('stopping, another import or closing the panel ends the live connection', async () => {
+  const { preview, user, socket, view } = await openLive();
+  await user.click(screen.getByRole('button', { name: 'Stop waiting' }));
+  expect(socket.close).toHaveBeenCalledTimes(1);
+  await user.click(screen.getByRole('button', { name: 'Get from Reliquary' }));
+  const second = FakeSocket.last;
+  view.rerender(<ScannerPanel disabled onPreview={preview} onBusy={() => {}} />);
+  expect(second.close).toHaveBeenCalledTimes(1);
+  act(() => second.onmessage({ data: JSON.stringify({ event: 'InitialScan', data: fixture }) }));
+  expect(preview).not.toHaveBeenCalled();
+  view.rerender(<ScannerPanel disabled={false} onPreview={preview} onBusy={() => {}} />);
+  await user.click(screen.getByRole('button', { name: 'Get from Reliquary' }));
+  view.unmount(); expect(FakeSocket.last.close).toHaveBeenCalledTimes(1);
 });

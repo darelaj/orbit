@@ -2,6 +2,16 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Import while in the game, 2026-12-24
+
+105 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. UI tests cover one exact import, ignored update messages, a missing Reliquary, a lost connection, unsupported data, stopping, another import and unmount.
+
+In the browser, the real Orbit server with its CSP connected to a synthetic server on port 23313. The panel waited, then received 3,000 synthetic relics after a simulated login and opened the preview; nothing was saved. Light 1280px and dark 390px had no overflow or contrast failures.
+
+From an HTTPS page (example.com) the same connection was refused, because this embedded browser reports the local network permission as denied and shows no prompt.
+
+Reliquary's port, message, late-connection behavior and settings were read from its v0.21.0 source, not run. Not covered: a real Reliquary, a real account, the 300-second capture window in real use, and an allowed HTTPS connection.
+
 ## Scan with PowerShell and paste, 2026-12-24
 
 102 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. The new Node tests run the real script text in Windows PowerShell 5.1 with network, elevation and clipboard replaced: exact export text, newer and fallback engines, an altered download (never elevated), a denied prompt, a live unelevated helper reaching Listening, updates turned off, an incomplete scan, a blocked clipboard and temporary-file cleanup. UI tests cover copy, wrong clipboard contents, unsupported schema, paste to saved inventory and the Ctrl+V fallback.

@@ -3,7 +3,7 @@
 # 1. Downloads Reliquary Archiver, the open-source reader Orbit uses, from its GitHub releases
 #    (https://github.com/IceDynamix/reliquary-archiver) and checks its size and SHA-256.
 # 2. Asks Windows for Administrator rights for the reader only. It listens to the game's network
-#    traffic for up to 120 seconds while you enter the game.
+#    traffic for up to 5 minutes while you enter the game.
 # 3. Copies the result to your clipboard and saves it as orbit-scan.json in Downloads.
 #
 # Nothing is uploaded and nothing is installed. The reader is deleted afterwards.
@@ -25,7 +25,7 @@
         crash = 'The scanner crashed.'
         unsupported_version = 'The scanner does not support this game version yet. Try again after Reliquary updates.'
         capture_setup = 'Windows Packet Monitor could not start.'
-        initialization_missing = 'No complete inventory arrived. Return to Click to Start, run the command again, and enter the game within 120 seconds.'
+        initialization_missing = 'No complete inventory arrived. Return to Click to Start, run the command again, and enter the game within 5 minutes.'
         export_missing = 'The scanner finished without writing a result.'
     }
     # A copy of server/scan-worker.ps1, which runs as Administrator. A test compares them.
@@ -66,7 +66,7 @@ try {
     [IO.File]::WriteAllText($nativeInputPath, '')
     Write-State 'starting'
     $stage = 'native'
-    $child = Start-Process -FilePath $engine -WindowStyle Hidden -WorkingDirectory $run -ArgumentList @('--headless', '--no-update', '--exit-after-capture', '--timeout', '120', ('"' + $output + '"')) -RedirectStandardInput $nativeInputPath -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+    $child = Start-Process -FilePath $engine -WindowStyle Hidden -WorkingDirectory $run -ArgumentList @('--headless', '--no-update', '--exit-after-capture', '--timeout', '300', ('"' + $output + '"')) -RedirectStandardInput $nativeInputPath -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
     $null = $child.Handle
     $stage = 'capture'
     $listening = $false
@@ -153,7 +153,7 @@ finally {
                     try { $status = [IO.StreamReader]::new($stream).ReadToEnd() | ConvertFrom-Json } finally { $stream.Dispose() }
                 } catch { }
             }
-            if (-not $announced -and $status.state -eq 'capturing') { $announced = $true; Write-Host 'Listening. Enter the game now. You have 120 seconds.' -ForegroundColor Yellow }
+            if (-not $announced -and $status.state -eq 'capturing') { $announced = $true; Write-Host 'Listening. Enter the game now, or log out and in again. You have 5 minutes.' -ForegroundColor Yellow }
             if (-not $exited) { Start-Sleep -Milliseconds 400 }
         } until ($exited)
         if ($status.state -eq 'occupied') { throw 'Another Orbit scan is running. Wait for it to finish.' }
@@ -190,7 +190,7 @@ finally {
     } catch {
         Write-Host "Scan stopped: $($_.Exception.Message)" -ForegroundColor Red
     } finally {
-        if ($child -and -not $child.HasExited) { Write-Host 'Waiting for the scanner to close, up to 120 seconds...'; $child.WaitForExit() }
+        if ($child -and -not $child.HasExited) { Write-Host 'Waiting for the scanner to close, up to 5 minutes...'; $child.WaitForExit() }
         if ($run -and (Test-Path -LiteralPath $run)) {
             try { Remove-Item -LiteralPath $run -Recurse -Force } catch { Write-Host "Could not delete the temporary folder $run. You can delete it yourself." -ForegroundColor Yellow }
         }

@@ -200,6 +200,12 @@ Automatic updates (owner request, 2026-12-24) may replace the active engine with
 - The raw export is passed on unparsed to keep exact decimals, so clipboard and `Downloads/orbit-scan.json` include account metadata such as the UID. Orbit drops it on import. The clipboard entry asks Windows to skip history and cloud sync.
 - "Copy a command from a website into PowerShell" is also the ClickFix malware pattern, so Defender may block it on some PCs. Never obfuscate the script or advise turning protection off; the fallback is running Reliquary and importing its JSON.
 
+**Import while in the game.** `LiveScan.tsx` opens `ws://127.0.0.1:23313/ws` on a click, takes the first `InitialScan` message from a Reliquary app the player runs, closes, and passes the raw text to `parseInventory` and the normal preview. It never applies live updates. The local server's `connect-src` allows only this address.
+
+- Relics and the session key are sent at login. Reliquary keeps the state current afterwards, so a later connection receives current relics. Without a login seen, it accepts the connection and sends nothing; the panel then waits and asks for a relogin.
+- Capture that starts mid-session cannot recover the list: later packets hold only changes, and their key was exchanged at login. Reading or changing game memory is out of scope: it conflicts with the game's anti-cheat and risks the account. Screen readers such as Kel-Z need no relogin but lose hidden SPD decimals.
+- From a hosted HTTPS page, Chromium puts this connection behind a local network permission. An allowed connection from HTTPS is not verified yet.
+
 `npm.cmd start` builds, reserves the origin, verifies/provisions on Windows x64 and enables controls; `npm.cmd run scanner:setup` only provisions. Dev/preview are frontend-only and show connection guidance. Helpers use a process-scoped policy; no global Windows policy changes. No capture starts during install, startup, health checks, build or tests.
 
 API requires valid Host/Origin, no CORS and a per-runtime random token on all job/result requests:
@@ -216,7 +222,7 @@ API requires valid Host/Origin, no CORS and a per-runtime random token on all jo
 
 Commands accept no body, shell text, executable path, download URL, port or output filename. Serve only dist, never repo/cache/arbitrary files. No raw stdout/stderr, paths, packets or account metadata in responses. Browser decoders must validate response shapes.
 
-Scan flow: prepare HSR at **Click to Start** → explicitly choose Scan → approve elevation → enter game when listening within the 120-second window → browser validates completed projected JSON and opens the preview → review count → explicitly Replace inventory after successful persistence. Denied/failed/incomplete scans preserve the old inventory. Closing the panel leaves the job active; reconnect can recover runtime state after reload. Manual file import stays available.
+Scan flow: prepare HSR at **Click to Start** → explicitly choose Scan → approve elevation → enter game when listening within the 300-second window, which leaves time to log out and in again → browser validates completed projected JSON and opens the preview → review count → explicitly Replace inventory after successful persistence. Denied/failed/incomplete scans preserve the old inventory. Closing the panel leaves the job active; reconnect can recover runtime state after reload. Manual file import stays available.
 
 `launch-scan.ps1` requests elevation only for `scan-worker.ps1`, not the web server. Launch Windows PowerShell hidden without detached mode; a harmless probe established detached mode could exit 0 without executing `-File`. Quote worker paths/payload, retain child/native reader handles, wait explicitly and reject missing/nonzero exits. A named Windows mutex prevents overlapping Orbit captures across runtime restarts. Disable reader self-update/streaming; require initialization marker and valid complete export.
 

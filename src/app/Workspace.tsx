@@ -42,6 +42,7 @@ export function ScannerGuide() {
   return <div className="grid gap-3 text-muted">
     <h2 className="text-2xl font-bold text-ink">Read your full inventory</h2>
     <ol className="grid list-decimal gap-1.5 pl-5"><li>On your Windows PC, open HSR and stay on Click to Start.</li><li>In Inventory, open the scan panel at the top and follow its steps.</li><li>Approve the Windows prompt, then enter the game.</li></ol>
+    <p>Already in the game? Keep Reliquary Archiver open from login and choose Get from Reliquary in the scan panel. You do not need to log out again.</p>
     <p>Orbit gets the scanner for you and uses the newest compatible version. Already have an export? Import the JSON file from either scanner below. A UID alone only shows a public showcase, not your full inventory.</p>
     <div className="grid gap-3 sm:grid-cols-2"><a className={card} href="https://github.com/IceDynamix/reliquary-archiver" target="_blank" rel="noreferrer"><strong className="text-ink">Reliquary Archiver</strong><span className="text-sm">Reads game traffic, exact decimals</span></a><a className={card} href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer"><strong className="text-ink">Kel-Z HSR Scanner</strong><span className="text-sm">Reads the screen</span></a></div>
     <p>Your inventory stays in this browser. Download a backup before you clear browser data.</p>

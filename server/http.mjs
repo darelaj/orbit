@@ -46,7 +46,7 @@ export function createOrbitServer({ scanner, dist }) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(405, { error: 'Method not allowed.' });
     try {
       const root = await realpath(dist);
-      const file = await realpath(resolve(root, path === '/' ? 'index.html' : `.${path}`));
+      const file = await realpath(resolve(root, /^\/(?:(?:inventory|comparison|optimizer|speed)\/?)?$/.test(path) ? 'index.html' : `.${path}`));
       if (!file.startsWith(root + sep)) return json(403, { error: 'Invalid path.' });
       const bytes = await readFile(file);
       if (path.startsWith('/assets/')) res.setHeader('Cache-Control', 'private, max-age=86400');

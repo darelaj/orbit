@@ -72,5 +72,10 @@ jobs:
           grep -qi '^content-type: text/plain; charset=utf-8' scan.txt
           grep -qi '^content-security-policy: default-src' scan.txt
           cmp scan.ps1 public/scan.ps1
+          for page in inventory comparison optimizer speed; do
+            curl --fail --silent --dump-header view.txt "$site/$page" | cmp - page.html
+            grep -qi '^content-security-policy: default-src' view.txt
+          done
+          [ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$site/unknown")" = 404 ]
           curl --fail --silent --output /dev/null "$site/assets/hsr/StarRailRes-LICENSE.txt"
           [ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$site/api/scanner/session")" = 404 ]

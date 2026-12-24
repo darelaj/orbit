@@ -4,7 +4,6 @@ import ComparisonWorkspace from '../../src/features/comparison/ComparisonWorkspa
 import {parseInventory} from '../../src/domain/inventory';
 import raw from '../fixtures/character-export.json';
 import '../../src/app/styles.css';
-import '../../src/app/fonts.css';
 
 // Keep browser QA isolated from the owner's durable workspace.
 Object.defineProperty(globalThis,'indexedDB',{value:new IDBFactory()});

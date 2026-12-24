@@ -1,6 +1,6 @@
 import { type BuildProfile, type Comparison, type Loadout, statKeys, validateProfile } from '../domain/comparison';
 import { backupInventory, parseInventory, type Inventory } from '../domain/inventory';
-import { CATALOGUE_PIN } from '../domain/catalogue';
+import { CATALOGUE_PIN, supportedPin } from '../domain/catalogue';
 import { openWorkspace } from './inventory';
 
 function object(value:unknown):Record<string,unknown> {
@@ -43,7 +43,7 @@ export function encodeComparisons(comparisons:Comparison[]):string {
 }
 export function decodeComparisons(text:string):Comparison[] {
   const raw=object(JSON.parse(text));
-  if (raw.schemaVersion!==1 || raw.cataloguePin!==CATALOGUE_PIN || !Array.isArray(raw.items) || raw.items.length>20) throw new Error('Unsupported comparison storage version or catalogue.');
+  if (raw.schemaVersion!==1 || !supportedPin(raw.cataloguePin) || !Array.isArray(raw.items) || raw.items.length>20) throw new Error('Unsupported comparison storage version or catalogue.');
   const names=new Set<string>();
   return raw.items.map(value=>{
     const c=object(value);

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { backupInventory, MAX_RELICS, parseInventory, referenceWarnings } from './inventory';
+import { backupInventory, MAX_RELICS, parseInventory, referenceWarnings, formatStat } from './inventory';
 
 export const relicFixture = { _uid: '1', set_id: '102', name: 'Musketeer of Wild Wheat', slot: 'Hands', rarity: 5, level: 15, mainstat: 'ATK', substats: [{ key: 'SPD', value: 2.59999 }], preview_substats: [{ key: 'HP', value: 38 }], reroll_substats: [{ key: 'SPD', value: 6.1 }], location: '', lock: false, discard: true };
 export const scannerFixture = { source: 'reliquary_archiver', version: 4, relics: [relicFixture] };
@@ -42,4 +42,10 @@ test('invalid records identify their path and never silently skip or deduplicate
   expect(() => parseInventory('{')).toThrow('invalid JSON');
   expect(() => parseInventory(JSON.stringify({ ...scannerFixture, relics: Array(MAX_RELICS + 1).fill(relicFixture) }))).toThrow('10,000');
   expect(() => parseInventory(' '.repeat(20 * 1024 * 1024 + 1))).toThrow('20 MiB');
+});
+
+test('stat display drops float32 noise without rounding away hidden SPD decimals', () => {
+  expect(formatStat({ key: 'CRIT Rate_', value: 6.480000019073486 })).toEqual(['CRIT Rate', '6.48%']);
+  expect(formatStat({ key: 'SPD', value: 2.299999952316284 })).toEqual(['SPD', '2.3']);
+  expect(formatStat({ key: 'SPD', value: 4.612 })).toEqual(['SPD', '4.612']);
 });

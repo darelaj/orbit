@@ -39,6 +39,14 @@ export function validateSearchOptions(options:SearchOptions){
 export function candidateGroups(relics:InventoryRelic[],options:SearchOptions,excluded=new Set(options.excludeIds)){
   return inventorySlots.map(slot=>relics.filter(r=>r.slot===slot&&(!options.mainStats[slot]||r.mainStat===options.mainStats[slot])&&(options.includeLocked||!r.locked)&&(options.includeDiscarded||!r.discarded)&&(options.includeEquipped||!r.location)&&!excluded.has(r.id)));
 }
+// Evenly spaced indices share factors with the slot sizes and pin the last slots to one relic each.
+// A step coprime to the pool visits distinct combinations while varying every slot.
+function samplingStep(count:bigint):bigint{
+  const gcd=(a:bigint,b:bigint):bigint=>b?gcd(b,a%b):a;
+  let step=count*618033988749895n/1000000000000000n||1n;
+  while(gcd(step,count)!==1n)step++;
+  return step;
+}
 export function* optimize(input:SearchInput):Generator<Progress,SearchReport,void>{
   validateProfile(input.profile);const bounds=validateSearchOptions(input.options);
   if(input.relics.length>10000)throw new Error('Maximum inventory size is 10,000 relics.');
@@ -50,8 +58,9 @@ export function* optimize(input:SearchInput):Generator<Progress,SearchReport,voi
   if(options.mode==='exact'&&count>BigInt(options.budget))throw new Error(`Exact search needs ${total} evaluations. Increase filters/budget or choose limited sampling.`);
   const limit=Number(count<BigInt(options.budget)?count:BigInt(options.budget));
   const report:SearchReport={results:[],total,evaluated:0,feasible:0,invalid:0,invalidReasons:[],exhaustive:count<=BigInt(limit),counts:groups.map(g=>g.length),rejected:0,missedBounds:bounds.map(b=>({...b,builds:0}))};
+  const step=report.exhaustive?1n:samplingStep(count);
   for(let i=0;i<limit;i++){
-    let index=report.exhaustive?BigInt(i):count*BigInt(i)/BigInt(limit);
+    let index=BigInt(i)*step%count;
     const loadout:Loadout={};const sets=new Map<string,number>();
     for(let slot=groups.length-1;slot>=0;slot--){const group=groups[slot];const r=group[Number(index%BigInt(group.length))];index/=BigInt(group.length);loadout[inventorySlots[slot]]=r;sets.set(r.setId,(sets.get(r.setId)??0)+1);}
     report.evaluated++;

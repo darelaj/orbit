@@ -2,6 +2,64 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Vite update and hosted image, 2026-12-24
+
+Vite 8.4.6 and parse5 8.1.1 replace the versions with published advisories; `npm audit` reports 0. 105 Vitest tests, 31 Node server tests, typecheck and the production build passed. On the real Orbit server, Comparison and Optimizer loaded and an Acheron search in the Worker finished without console errors. A clean `npm ci` for Linux x64 installed the needed native packages.
+
+The Docker image was not built here: this PC has no Docker. The CI job **Hosted image** builds and checks it once the branch is in a pull request.
+
+## Import while in the game, 2026-12-24
+
+105 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. UI tests cover one exact import, ignored update messages, a missing Reliquary, a lost connection, unsupported data, stopping, another import and unmount.
+
+In the browser, the real Orbit server with its CSP connected to a synthetic server on port 23313. The panel waited, then received 3,000 synthetic relics after a simulated login and opened the preview; nothing was saved. Light 1280px and dark 390px had no overflow or contrast failures.
+
+From an HTTPS page (example.com) the same connection was refused, because this embedded browser reports the local network permission as denied and shows no prompt.
+
+Reliquary's port, message, late-connection behavior and settings were read from its v0.21.0 source, not run. Not covered: a real Reliquary, a real account, the 300-second capture window in real use, and an allowed HTTPS connection.
+
+## Scan with PowerShell and paste, 2026-12-24
+
+102 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. The new Node tests run the real script text in Windows PowerShell 5.1 with network, elevation and clipboard replaced: exact export text, newer and fallback engines, an altered download (never elevated), a denied prompt, a live unelevated helper reaching Listening, updates turned off, an incomplete scan, a blocked clipboard and temporary-file cleanup. UI tests cover copy, wrong clipboard contents, unsupported schema, paste to saved inventory and the Ctrl+V fallback.
+
+The panel was checked in the browser on a static host at 1280 and 390px dark, and beside the local server at 390px light: no overflow or contrast failures.
+
+Microsoft Defender's file scan of `scan.ps1` found no threats. Defender did block one local test command as `Trojan:Win32/ClickFix.DBD!MTB`; that command line contained a stubbed elevation call plus `irm | iex`. The test was not retried in another form.
+
+Not covered: the copied command on a real PC from start to finish, the real GitHub download through PowerShell, UAC, a real clipboard, the size of a real export, and how Defender treats the command itself.
+
+## Showcase redesign with Tailwind, 2026-12-24
+
+100 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. The new test covers banner totals and their Partial label. Assertions changed only for new punctuation, one new wrapper element and the relic image fallback text; no test was removed. `src/domain`, `src/storage`, `src/workers` and `server` are unchanged. CSS is 35.6 kB (7.6 kB gzip); the initial script is about 310 kB.
+
+The production build ran under the real CSP with a synthetic 99-character scan. The UI audit covered all four views at 360, 390, 800 and 1440px in both themes, with panels closed and open, plus the relic dialog, scan panel, import notice and demo: no overflow, no targets under 44px, no contrast failures once color transitions had settled. That audit cannot measure text over artwork, so banner text was checked by eye at 390, 660, 800, 1024, 1290 and 1440px; artwork stays clear of it. Switching from a loaded Acheron to Seele was checked at 1024 and 390px.
+
+Not covered: real inventory, native capture, other browsers, screen readers, and an online check of every character's splash art inside the banner.
+
+## Scanner updates, character images and clearer flows, 2026-12-24
+
+99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. New cases cover update selection, digest/size/marker/name rejection, restart and tampering, rollback, an explicit retry, a missing engine, removal of unexpected reader files, authenticated update routes, 98 automatic profiles (fixed totals for Seele and Firefly, derived from the same source data rather than read from the game), the earlier data pin and all 99 icon files. The initial script fell from 517.91 kB to about 298 kB; the build tools (about 542 kB, mostly character data) load on first use.
+
+The updater ran against the live GitHub release metadata with an already downloaded v0.21.0 file in a scratch folder: digest, size and markers passed. The file was never executed.
+
+The production build under the real CSP, with a synthetic 99-character scan, was driven from scan to preview, replacement, **Improve this build**, optimizer, candidate and speed team at 1440px dark. All 99 icons loaded, no console errors. The UI audit covered all four views at 1440 and 390px in both themes: no overflow, no targets under 44px, contrast at least 5.44:1. The Optimizer results list was audited empty.
+
+Not covered: a real scan or Administrator prompt with either engine version, v0.21.0 warp-data containment on a real run, in-game stat matching for the added characters, other browsers and screen readers.
+
+## Visual refresh and quick-search fix, 2026-12-24
+
+Quick search could hold a slot at one relic for an entire run because its indices were evenly spaced. A regression test failed before the coprime-step change and passes after it. 96 Vitest tests, 19 Node scanner tests, strict typecheck and the production build passed; the existing >500 kB chunk advisory remains (517.91 kB).
+
+Synthetic in-memory inventory in the browser: the UI audit covered all four views at 1440 light/dark and 1000/390 dark without overflow, contrast failures (minimum 5.44:1 light, 6.25:1 dark) or targets under 44px. Later layout edits were rechecked in light at 1000 and 390 for overflow, and at 390 for target height. Orbit labels, including the longest main-stat names, stay inside the panel at every tested container width from 560 to 1100px. The production bundle ran under the real CSP with a stub scanner: theme applied before render, no recorded violations or console errors.
+
+Not covered: real inventory, native capture/UAC, other browsers, screen readers and owner visual approval.
+
+## Scanner protocol pin update, 2026-11-14
+
+Reported `[reader:unsupported_version]` on v0.19.0. Official v0.20.0 (published 2026-11-12) updates the protocol decoder; reviewed CLI, stdout markers, schema-4 export and additive fields against the prior tag. Download-only setup verified the official Packet Monitor asset: 12,358,656 bytes, SHA-256 `ce4a5bb00ba0c3d681772d9151ac2332934dd1b497926c3d7994f40c2a94cd9d`. No native reader, Administrator prompt or personal capture was started. Real-game compatibility still requires owner retry; a pin update alone does not establish it.
+
+All 19 Node scanner tests passed, including Windows helper parsing/bootstrap, pin rejection, additive schema fields, projection, partial output, lifecycle/cleanup and loopback API protections. First restricted run could not connect to loopback; rerun with local-network access passed (`.cache/scanner-020-tests.log`). No UI/type/build rerun for this backend pin change. New export fields stay outside supported progression/active inventory; earlier profile catalogue review remains historical.
+
 ## O-11h workflow acceptance, 2026-11-13
 
 Five real-App acceptance tests passed (two existing, three added), plus strict TypeScript. New synthetic cases cover owned-character baseline → minimum SPD 134 then maximize CDM → compare/save → confirmed speed snapshot → independent storage/reload; profile edits and reimport invalidate late Worker callbacks; legacy imports retain missing progression and invalid replacements preserve the prior inventory. Independent expectations reject SPD 133.9 despite higher CDM, exclude another character's equipped relic, ignore preview/reroll fields, and select SPD 134/CDM 210 from base SPD 101/CDM 50. Existing CV/transaction-abort tests remain in the focused file. Test synchronization now waits for enabled import controls; no application behavior changed.

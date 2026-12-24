@@ -9,6 +9,11 @@ export function initialTheme(): Theme {
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+export function applyTheme(theme: Theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#150d26' : '#f2f0fa');
+}
+
 export function persistTheme(theme: Theme): boolean {
   try { localStorage.setItem(KEY, theme); return true; } catch { return false; }
 }

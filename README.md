@@ -10,11 +10,11 @@ Orbit focuses on HSR relic inventory, same-profile comparison, panel-stat optimi
 
 English is the primary interface language, including scanner guidance, accessibility labels, error states, and document metadata. Familiar HSR character, relic, set, and stat names are preserved.
 
-The React/TypeScript/Vite application follows the owner's Figma equipment design with the approved density and interaction revisions: a horizontal Acheron context, six equipment selectors, a visual relic grid, and a selected-item inspector. Both light and dark themes retain the local preference. On smaller screens, detail opens in a native dialog, with a full-height layout on mobile.
+The React/TypeScript/Vite application is built around the HSR relic screen: a character with their six relics in orbit, a visual relic grid, and a selected-item inspector. It started from the owner's Figma file and no longer follows that layout strictly. Both light and dark themes retain the local preference. On smaller screens, detail opens in a native dialog, with a full-height layout on mobile.
 
 Without a saved personal inventory, the app opens with eight clearly labeled synthetic demo relics. Saved inventory restores from IndexedDB on reload. Search by name/set/main stat, filter by slot or locked/unlocked status, and sort by equipped-first or either slot direction. Equipment selection keeps the current filters; Show selected relic clears filters when the selected item is hidden. Reset filters restores the default collection/order. Exit demo opens the empty workspace; Open demo or Explore demo restores the example. Selection, filters, and sorting reset on reload; demo items are not saved as a personal inventory.
 
-Scanner inventory import and catalogue inspection are available (O-04). Manual-profile A/B build comparison is available (O-05). Relic optimization (O-06) and fixed-speed team tuning (O-07) are available. The design is documented in [DESIGN.md](DESIGN.md) and the [Figma handoff](DESIGN.md#figma-implementation-reference). See [browser verification](docs/VERIFICATION.md) and [asset sources/notices](docs/SOURCES.md#asset-and-font-sources).
+Scanner inventory import and catalogue inspection are available (O-04). Manual-profile A/B build comparison is available (O-05). Relic optimization (O-06) and fixed-speed team tuning (O-07) are available. The design is documented in [DESIGN.md](DESIGN.md#current-direction-2026-12-24). See [browser verification](docs/VERIFICATION.md) and [asset sources/notices](docs/SOURCES.md#asset-and-font-sources).
 
 O-08 synthetic cross-workflow acceptance is complete, with independent storage/rollback checks and scoped production-browser verification. Real-account export/stat matching and user visual approval remain unverified. See the [implementation plan](docs/PLAN.md) for feature acceptance criteria and the [resume checkpoint](docs/SESSION_STATE.md) for the latest verified work.
 
@@ -22,41 +22,51 @@ O-08 synthetic cross-workflow acceptance is complete, with independent storage/r
 
 On Windows x64, start with `npm.cmd start`, open **Scan inventory from HSR**, and follow the preparation text. Stay on the game's **Click to Start** screen, choose **Scan inventory**, approve the Windows Administrator request, then enter HSR when the scanner is listening. Orbit manages Reliquary internally; you do not need to launch a separate scanner or locate a JSON file. The ordinary web server stays under your normal user.
 
-When ready, choose **Review scan**, check the actual count, then **Replace inventory**. A scan does not save automatically. **Discard scan** drops its result and waits for the native process to finish its 120-second capture window; it does not force-kill capture. Closing the panel leaves the job running. Reconnect can recover the current runtime job after a reload. Unread scan results expire after five minutes. A missing/partial/unsupported export leaves your prior inventory untouched; game updates may require a reviewed scanner-engine update.
+The result opens by itself when the scan is done. Check the count, then choose **Replace inventory**; nothing is saved before that. When both the saved and the new inventory come from Reliquary, the summary also counts new and missing relics. **Discard scan** drops its result and waits for the native process to finish its five-minute capture window; it does not force-kill capture. Closing the panel leaves the job running. Reconnect can recover the current runtime job after a reload. Unread scan results expire after five minutes. A missing/partial/unsupported export leaves your prior inventory untouched; after a game update, the scanner may need a newer release first.
+
+**Already in the game?** The game sends the relic list only at login, so something must be listening then. Keep [Reliquary Archiver](https://github.com/IceDynamix/reliquary-archiver/releases) open from login and choose **Get from Reliquary** at any time to preview your current relics without logging out. If Reliquary was not open, log out and in once. Its port must stay at 23313. Reliquary shares this data without a password, also on your local network.
+
+Without the local server, the same panel offers a PowerShell command. It runs [`public/scan.ps1`](public/scan.ps1), then **Paste scan** brings the result into Orbit. It still needs the Windows PC that runs HSR and one Administrator prompt. It uses the newest compatible Reliquary release; set `$env:ORBIT_SCANNER_AUTO_UPDATE = 'off'` in that PowerShell window first to use the version reviewed with Orbit.
+
+### Scanner updates
+
+While Orbit runs from `npm.cmd start`, it checks the official Reliquary releases on GitHub at startup, every six hours, and after a scan fails because the game version is unsupported. A newer release is downloaded, checked against GitHub's published size and SHA-256, and used for the next scan. **Check for updates** does this on demand. If a new version crashes or returns an unusable export before its first successful scan, Orbit goes back to the previous version and automatic checks skip the broken one. **Use previous version** does the same by hand, and **Check for updates** tries the skipped version again.
+
+Updated releases have not been reviewed by Orbit, and the scanner runs as Administrator during a scan. You are trusting the Reliquary publisher on GitHub. To stay on the reviewed version, set `ORBIT_SCANNER_AUTO_UPDATE=off` before starting Orbit; an update already installed stays active until you delete `.cache/scanner/engine.json`.
 
 Setup/checksum, synthetic process/API tests and UI import flows are verified. An owner retry reached Scan received after the Windows launch fix; inventory completeness/precision, browser replacement and real capture cleanup remain pending. This does not establish compatibility with every game version.
 
 Use **Import scanner JSON or Orbit backup** to choose a Reliquary Archiver or Kel-Z HSR Scanner export (source schema 4). Check the relic count, then choose **Replace inventory**. Cancel keeps your existing collection. Validation or storage errors also leave it unchanged. Limit: 20 MiB and 10,000 relics.
 
-Search by set, main stat, owner or scanner ID; filter slot and equipment/lock/discard status. The collection uses 48-item pages. Select an item to see active, preview and reroll substats separately. Source precision is shown: OCR cannot reveal hidden SPD decimals. Known set/slot combinations show local icons and item names. Main-stat amounts are derived from a pinned catalogue and labeled in details. Character names come from the export; missing references retain their IDs with warnings. Additional filters cover set, main stat, rarity, minimum level, and equipped character. Import time is preserved in backups; legacy backups show when that time is unavailable.
+**Show loadout** switches the equipped character shown above the collection, and **Improve this build** opens that character in Comparison. Sort by level, SPD substat or CRIT substats. Search by set, main stat, owner or scanner ID; filter slot and equipment/lock/discard status. The collection uses 48-item pages. Select an item to see active, preview and reroll substats separately. Displayed stats are rounded to at most three decimals; **Source & precision** shows the stored values. OCR cannot reveal hidden SPD decimals. Known set/slot combinations show local icons and item names. Main-stat amounts are derived from a pinned catalogue and labeled in details. Character names come from the export; missing references retain their IDs with warnings. Additional filters cover set, main stat, rarity, minimum level, and equipped character. Import time is preserved in backups; legacy backups show when that time is unavailable.
 
-Use **Download backup** before clearing browser data. Re-import that file through the same picker. Inventory stays in IndexedDB in this browser profile and origin; it is not synchronized to GitHub or another device. Demo selection never replaces your saved inventory. Supported relic, character progression and Light Cone fields are retained, not account/gacha/material data. New inventory backups use schema 2; schema-1 backups still import. Legacy backups cannot recover discarded progression: rescan or reimport the original scanner file. Baseline catalogue initialization is available for the reviewed O-11c subset; other profiles remain manual. Real-account item/stat matching remains unverified.
+Use **Download backup** before clearing browser data. Re-import that file through the same picker. Inventory stays in IndexedDB in this browser profile and origin; it is not synchronized to GitHub or another device. Demo selection never replaces your saved inventory. Supported relic, character progression and Light Cone fields are retained, not account/gacha/material data. New inventory backups use schema 2; schema-1 backups still import. Legacy backups cannot recover discarded progression: rescan or reimport the original scanner file. Automatic stats cover 98 of 99 character forms; the rest are entered manually. Real-account item/stat matching remains unverified.
 
 ## Compare two builds
 
-Open **Comparison**, search/select a supplied owned **Character**, then review **Character setup** and **Load character**. For Acheron, March 7th (Preservation) or Bronya with supported progression, explicitly confirm **Use pinned baseline kit** and the Light Cone choice. This fills level/ascension bases, baseline CRIT/ERR and unlocked minor Traces. Imported kit versions are unverified; enhanced kits may differ. Missing/ambiguous Light Cone data requires an explicit choice. Other forms use **Use manual profile** and **Review profile**. Switching edited drafts offers **Save draft**, **Discard changes** and **Cancel switch**; failed saves prevent the switch.
+Open **Comparison**, pick someone under **Your characters**, check the Light Cone, then choose **Load character**. This fills level/ascension bases, baseline CRIT/ERR and unlocked minor Traces for every character except Welt, whose enhanced Traces grant different stats. Enhanced kits change abilities, which are not modeled. Missing/ambiguous Light Cone data requires an explicit choice. **Enter stats manually** works for anyone; fill in **Base stats** afterwards. Switching edited drafts offers **Save draft**, **Discard changes** and **Cancel switch**; failed saves prevent the switch.
 
-**Review profile** keeps base inputs and **Manual corrections** out of the main workspace. Zero means no contribution, not a guessed default; catalogue corrections must not be counted twice. Edits mark the catalogue profile as hypothetical. Reimport cancels pending initialization and resets kit choices while preserving existing profile/loadout snapshots, labeled as reference data rather than current equipment.
+**Base stats** keeps base inputs and **Extra stats** out of the main workspace. Zero means no contribution, not a guessed default; catalogue corrections must not be counted twice. Editing a loaded character labels it **Edited stats**. Reimport cancels pending initialization and resets the Light Cone choice while preserving existing profile/loadout snapshots, labeled as reference data rather than current equipment.
 
 The reference stays fixed while editing **Candidate** using **Choose [slot]**. Key stats, target gaps and changed slots lead; **All stats** reveals the full table and Build CV. Missing slots stay explicitly partial. **Use candidate as reference** labels that snapshot **Reference build**; **Restore current equipment** reloads the imported reference without changing the candidate. **Reset candidate** copies the reference. Static set properties use the pinned model; conditional effects, major Traces, Eidolons, Light Cone passives and combat/DPS remain excluded.
 
-Save up to 20 named comparison snapshots locally. The same name replaces that saved pair. Snapshots retain the shared profile, both relic loadouts and precision across inventory imports; switching views keeps unsaved drafts during the session. Reload requires loading a named snapshot. **Download comparison backup** exports saved pairs, separately from inventory backups. Restore uses a validated preview and explicit replacement. Back up both files before clearing browser data. Comparison backups currently require the same catalogue pin; they fail visibly rather than silently recalculating against a different version.
+Save up to 20 named comparison snapshots locally. The same name replaces that saved pair. Snapshots retain the shared profile, both relic loadouts and precision across inventory imports; switching views keeps unsaved drafts during the session. Reload requires loading a named snapshot. **Download builds backup** exports saved pairs, separately from inventory backups. Restore uses a validated preview and explicit replacement. Back up both files before clearing browser data. Backups from the current data version, and from earlier versions whose values are unchanged, can be restored. Others fail visibly rather than silently recalculating.
 
 ## Optimize relics
 
-Choose **Find upgrades** or open **Optimizer** with a valid profile and imported inventory. Select **Maximize CV**, **Maximize a stat**, or **Reach targets, then maximize**. The latter requires at least one minimum: e.g. Minimum SPD 134, then maximize CRIT DMG. Additional minimums stay mandatory; extra SPD earns no ranking bonus for a different objective. Goals and filters are remembered separately per character during the session.
+Choose **Find upgrades** or open **Optimizer** with a valid profile and imported inventory. Select **CRIT value (CV)**, **One stat**, or **Reach minimums, then maximize**. The latter requires at least one minimum: e.g. Minimum SPD 134, then maximize CRIT DMG. Additional minimums stay mandatory; extra SPD earns no ranking bonus for a different objective. Goals and filters are remembered separately per character during the session.
 
 The default pool contains unequipped relics and this character's equipment. **Borrow from other characters** is opt-in; results identify borrowed pieces. Locked relics are included and discarded relics excluded initially. Optional Cavern/Planar requirements are basic controls; **Advanced search settings** contains budgets, maxima, eligibility overrides, per-slot main stats and scanner-ID exclusions. Missing slots or invalid constraints disable **Find builds** with a reason.
 
 Results show target attainment, objective/stat deltas and changed-slot counts using the same profile. **Relic details** reveals active substats and IDs. CV is `2 × CRIT Rate + CRIT DMG` including profile/main-stat/static-set contributions; it is not a universal grade, community percentile or DPS measure.
 
-**Exact** enumerates the entire filtered pool only when it fits the budget; otherwise it reports the required count and offers an explicit **Use quick search** choice. **Quick search** uses limited sampling of evenly spaced mixed-radix combinations, up to the budget. It can miss feasible/better builds and makes no global optimality claim. **Search coverage and constraints** shows counts and invalid examples; only the best ten computable results are retained. No-result sampling does not prove infeasibility.
+**Exact** enumerates the entire filtered pool only when it fits the budget; otherwise it reports the required count and offers an explicit **Use quick search** choice. **Quick search** uses limited deterministic sampling spread across every slot, up to the budget. It can miss feasible/better builds and makes no global optimality claim. **Search details** shows counts and invalid examples; only the best ten computable results are retained. No-result sampling does not prove infeasibility.
 
 **Cancel search** terminates the Worker. Input, inventory, character/profile and view changes invalidate results. **Compare build** copies the selected result into Candidate while retaining the reference. **Save candidate** persists both loadouts/profile explicitly; loading labels them **Saved build**, not live game state. Saved builds and their independent backup/restore controls are under **Saved builds and backups**. Search settings/results are session-only. Conditional effects remain excluded and OCR SPD uncertainty still matters near thresholds.
 
 ## Tune team speed
 
-Open **Speed tuning** to see opening actions and named per-cycle counts. New teams start empty; **Load example team** explicitly loads four illustrative 100-SPD members, not game data. Choose a member to edit its name, character base SPD and panel SPD. All four members need valid inputs before results or saving are available. **Speed details** contains additional percentage/flat SPD, initial advance, provenance, the threshold helper, chart and chronological ledger. Percentage buffs scale character base SPD; do not count bonuses already in panel SPD twice.
+Open **Speed tuning** to see opening actions and named per-cycle counts. New teams start empty; **Load example team** explicitly loads four illustrative 100-SPD members, not game data. Choose a member to edit its name, base SPD and panel SPD. Names of known characters are suggested, show their icon and offer **Use base SPD**. All four members need valid inputs before results or saving are available. The action timeline sits with the team results. **Speed details** contains additional percentage/flat SPD, initial advance, provenance, the threshold helper and chronological ledger. Percentage buffs scale character base SPD; do not count bonuses already in panel SPD twice.
 
 Load a complete, valid Candidate in Comparison. **Use candidate SPD** opens a snapshot preview; choose **Replace member**, then **Confirm replacement**, or cancel with the button/Escape. No target is preselected and nothing changes before confirmation. Replacement copies full-precision base/panel SPD and provenance, resets extra buffs/advance, and selects that member for editing. Later candidate/inventory changes do not update the team. Editing copied base/panel SPD marks its source as manual; editing extra buffs alone retains provenance. OCR/unknown/manual precision limits remain disclosed.
 
@@ -77,7 +87,7 @@ Internet access is needed to clone the repository and download dependencies. No 
 
 ## Run locally on Windows
 
-`npm.cmd start` builds and serves Orbit on the same origin and checks/downloads pinned Reliquary v0.19.0 into the ignored cache on Windows x64. First launch needs access to GitHub; later launches verify the cached engine. Capture stays idle until you choose Scan inventory. `npm.cmd run scanner:setup` restores/verifies the engine without running it. See [the scanner contract and upstream MIT notice](docs/TECHNICAL.md#scanner). No global PowerShell policy change is needed; the helper uses a process-scoped policy. `npm.cmd run dev` and `npm.cmd run preview` remain frontend-only.
+`npm.cmd start` builds and serves Orbit on the same origin and downloads the Reliquary scanner into the ignored cache on Windows x64, then [keeps it up to date](#scanner-updates). First launch needs access to GitHub; later launches verify the cached copy. Capture stays idle until you choose Scan inventory. `npm.cmd run scanner:setup` restores/verifies the engine without running it. See [the scanner contract and upstream MIT notice](docs/TECHNICAL.md#scanner). No global PowerShell policy change is needed; the helper uses a process-scoped policy. `npm.cmd run dev` and `npm.cmd run preview` remain frontend-only.
 
 Open PowerShell and clone the project:
 
@@ -142,7 +152,8 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173) again. Development and previ
 | --- | --- |
 | npm.cmd ci | Install the exact dependency versions from package-lock.json |
 | npm.cmd start | Build and run the local web app with integrated scanner support |
-| npm.cmd run scanner:setup | Download/verify the pinned Windows engine without running capture |
+| npm.cmd run scanner:setup | Download/verify the reviewed Windows engine without running capture |
+| npm.cmd run data:update | Regenerate game data and icons from the commit in `scripts/pin.mjs` (needs Python with Pillow) |
 | npm.cmd run dev | Start the loopback-only Vite development server |
 | npm.cmd run typecheck | Run strict TypeScript checks without emitting files |
 | npm.cmd test | Run Vitest plus the synthetic Node scanner/API suite |
@@ -180,9 +191,9 @@ orbit/
 │       ├── Equipment.tsx     Relic cards, detail, image fallback
 │       ├── Workspace.tsx     Character equipment, filters, scanner guide
 │       ├── demo.ts           Explicitly synthetic item fixtures and slot types
-│       ├── fonts.css         Local Figma font families and weights
+│       ├── ui.tsx            Shared Tailwind controls and icons
 │       ├── theme.ts          Theme selection and preference persistence
-│       ├── styles.css        Shared styles and light/dark theme tokens
+│       ├── styles.css        Tailwind import, font, light/dark theme tokens
 │       └── App.test.tsx      Theme, filtering, selection, empty and image-error flows
 ├── src/domain/               Inventory, comparison, optimizer and speed math
 ├── src/features/             Inventory/scanner, comparison, optimizer, speed UI
@@ -205,7 +216,7 @@ orbit/
 
 The theme is stored under the versioned localStorage key orbit:theme:v1. If no saved choice exists, Orbit follows the browser's system preference. Changing hostname, port, or browser profile changes the storage origin; clearing browser data removes the saved preference.
 
-Character portraits load directly from pinned GitHub CDN URLs for all 98 entries in the current artwork catalogue, including Trailblazer forms. No new image files are bundled; local metadata maps public character IDs to source paths. Demo and applied comparison/optimizer profiles use that identity, not an editable profile name. Unknown IDs, offline or blocked/failed images show Artwork unavailable without affecting calculations. Saved manual profiles retain their explicitly selected character ID; legacy snapshots without identity do not guess art from a name. Relic icons, Figma icons and fonts remain local. [Sources, notices and remote request scope](docs/SOURCES.md#remote-character-portraits) describe the provider, pin and coverage; artwork coverage does not expand automatic stat-profile support.
+Icons for all 99 character forms are bundled and used in the picker, relic cards, search results and team list. Large portraits load from pinned GitHub CDN URLs for the same 99 forms. The demo, the loadout shown in Inventory and applied comparison/optimizer profiles use that identity, not an editable profile name. When a portrait cannot load, the bundled icon takes its place; unknown IDs show Artwork unavailable. Calculations are unaffected. Saved manual profiles retain their explicitly selected character ID; legacy snapshots without identity do not guess art from a name. Relic icons, Figma icons and fonts remain local. [Sources, notices and remote request scope](docs/SOURCES.md#remote-character-portraits) describe the provider, pin and coverage; artwork coverage does not expand automatic stat-profile support.
 
 ### Feature architecture
 
@@ -214,7 +225,7 @@ The implemented layers are:
 | Layer | Responsibility |
 | --- | --- |
 | React feature views | Inventory filters/details, A/B loadouts, optimizer controls/results, team timeline |
-| Node runtime and native helper | Same-origin scanner controls, pinned engine, one elevated scan, temporary export projection/cleanup; no durable server inventory |
+| Node runtime and native helper | Same-origin scanner controls, verified engine and its updates, one elevated scan, temporary export projection/cleanup; no durable server inventory |
 | Pure TypeScript domain modules | Implemented export validation/normalization; implemented manual-profile build calculations; implemented bounded optimizer; implemented bounded action-value math |
 | Module Web Worker | Implemented bounded optimization with progress, cancellation, and stale-result protection |
 | Versioned IndexedDB records | Implemented inventory, comparison/profile snapshots and speed-team configuration |
@@ -238,9 +249,20 @@ Enka UID lookup supplies public showcase data and cannot provide every unequippe
 
 No personal inventory, game credentials, or packet captures are included in this repository.
 
+## Deploy with Coolify
+
+The [`Dockerfile`](Dockerfile) builds Orbit and serves it as a static site with nginx. There is no database, volume or environment variable: every visitor's data stays in their own browser. The one-click scanner in `server/` is not included; visitors use **Get from Reliquary**, the PowerShell command or a JSON import.
+
+1. In Coolify, add an application from this GitHub repository and choose the branch to deploy.
+2. Set **Build Pack** to **Dockerfile**, **Base Directory** to `/` and **Ports Exposes** to `80`. Do not use Nixpacks: `npm start` runs the local scanner server, which accepts only `127.0.0.1`.
+3. Set a domain that starts with `https://`. Use a domain or subdomain, not a subfolder. The copy and paste buttons and the Reliquary link need HTTPS.
+4. Deploy. Then open the site, and run `irm https://your-domain/scan.ps1` without `| iex` to check that the script is shown as text.
+
+Saved data belongs to one address. To move from `127.0.0.1`, download the inventory, builds and team backups there and import them on the new site.
+
 ## Documentation and contributing
 
-The [hosted website and Windows Companion plan](docs/PLAN.md#o-10-hosted-website-and-windows-companion) describes a future deployment option. It is planning only: there is currently no Companion installer, hosted-to-local pairing or public deployment. The local scanner commands above remain the implemented workflow.
+The [hosted website and Windows Companion plan](docs/PLAN.md#o-10-hosted-website-and-windows-companion) describes the Companion option. The Companion is planning only: there is currently no installer or hosted-to-local pairing. The local scanner commands above remain the implemented workflow.
 
 Read only the document and section needed for the task:
 

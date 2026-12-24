@@ -766,5 +766,21 @@
   "328:Link Rope": {
     "name": "Peripheral Conduits of the Life Sciences Institute",
     "icon": "328_1.png"
+  },
+  "329:Planar Sphere": {
+    "name": "Moment of Joy's Eternal Stage",
+    "icon": "329_0.png"
+  },
+  "329:Link Rope": {
+    "name": "Moment of Joy's Magic Prop",
+    "icon": "329_1.png"
+  },
+  "330:Planar Sphere": {
+    "name": "ASC Dark Fissure",
+    "icon": "330_0.png"
+  },
+  "330:Link Rope": {
+    "name": "ASC Negative Film",
+    "icon": "330_1.png"
   }
 }

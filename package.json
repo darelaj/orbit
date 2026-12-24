@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "npm run build && node server/start.mjs",
+    "data:update": "node scripts/fetch-character-art.mjs && node scripts/fetch-catalogue.mjs && node scripts/fetch-profiles.mjs && node scripts/fetch-sets.mjs && python scripts/fetch-character-icons.py",
     "scanner:setup": "node scripts/setup-scanner.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
@@ -23,6 +24,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.8",
     "@types/react": "19.3.0",
@@ -30,8 +32,9 @@
     "@vitejs/plugin-react": "6.2.1",
     "fake-indexeddb": "6.2.7",
     "jsdom": "31.0.0",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
-    "vite": "8.3.6",
+    "vite": "8.4.6",
     "vitest": "5.1.0"
   }
 }

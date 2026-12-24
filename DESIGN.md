@@ -2,6 +2,23 @@
 
 Status: O-03b implements the owner's Figma reference with the approved review revisions. The earlier O-03a layout is superseded. The synthetic demo remains separate from O-04a personal inventory import. Imported items use the same panel/grid/theme language with catalogue-derived main stats and sourced local set/slot icons; unknown sets keep textual identification; no unrelated artwork is substituted. Manual-profile calculation and A/B comparison are implemented in O-05; optimization is implemented in O-06 and the fixed-speed timeline is implemented in O-07. See the Figma implementation reference below for source frames/deviations and docs/VERIFICATION.md for executed checks.
 
+## Current direction, 2026-12-24
+
+The owner rejected the indigo/brass orbit layout, chose this "showcase" direction from three mockups, and asked for Tailwind instead of handwritten CSS. This section supersedes the Figma palette, type roles, radii, icons and page composition below; interaction, wording, precision and accessibility contracts still apply.
+
+- **Signature:** a full-width violet banner with the character's name at up to 92px and their splash art, then six large relic cards. Fewer relics fit on screen, on purpose.
+- **Palette:** violet `#5b2be0` and yellow `#ffd84a` are the same in both themes. Yellow means selected, changed, waiting for a decision, or the main action on violet. Pages are lavender `#f2f0fa` or plum `#150d26`; cards are white or `#221738`. Flat rarity colors sit only behind relic art.
+- **Type:** Bricolage Grotesque for everything, 400 to 800, tabular figures in tables, 12px minimum.
+- **Shape:** banners 32px, panels 28px, cards 24px, inputs 16px, buttons and tabs as pills. No shadows, gradients, side stripes or uppercase labels.
+- **Banner numbers:** Inventory adds up SPD, CRIT and ATK % from equipped relics only and says so. It never shows full character stats, which need a loaded profile.
+- **Portrait row:** one scrolling row picks a character in Inventory and the build pages.
+- **Secondary panels:** scan, setup, base stats and saved builds are pills in a row; an opened one becomes a full-width panel below.
+- **Comparison:** both builds line up slot by slot; changed slots turn yellow. **Optimizer:** goal panel beside ranked results. **Speed:** timeline, then results, then four member cards.
+- **Details:** equipped relics open in a dialog. The side panel belongs to the collection and is replaced by the dialog below 1100px.
+- **Code:** utilities live in the markup. `src/app/ui.tsx` holds shared controls, `src/app/styles.css` only the font, tokens and a small base layer.
+- **Wording:** short, plain sentences that say what happens next. Say Orbit's data, base stats and builds rather than catalogue, profile and snapshot.
+- **Numbers:** display rounds to three decimals; Source & precision keeps exact values.
+
 ## Decisions from the owner
 
 | Topic | Accepted direction |

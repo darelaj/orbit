@@ -34,11 +34,11 @@ test('explicit goals, hard SPD/CDM targets and borrowing use the actual worker r
   expect(FakeWorker.instances[0].request!.input.relics.some(r=>r.location==='1101')).toBe(false);
   await act(async()=>FakeWorker.instances[0].complete());
   expect(screen.getByRole('heading',{name:'Best in this relic pool'})).toBeTruthy();
-  expect(screen.getByRole('heading',{name:'Build 1 · CRIT DMG % 210.000'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Build 1: CRIT DMG % 210.000'})).toBeTruthy();
   await user.click(screen.getByRole('button',{name:'Compare build'}));
   expect(applied.mock.calls[0][0].Hands.id).toBe('hand_1');
   await user.click(screen.getByLabelText('Hands relic details'));
-  expect(screen.getByText('Active substats: SPD 34, CRIT DMG % 160.')).toBeTruthy();
+  expect(screen.getByText('Active substats: SPD 34, CRIT DMG 160%.')).toBeTruthy();
   await user.selectOptions(screen.getByLabelText('Add minimum'),'CRIT DMG_');
   await user.type(screen.getByLabelText('Minimum CRIT DMG %'),'220');
   await user.click(screen.getByRole('button',{name:'Find builds'}));

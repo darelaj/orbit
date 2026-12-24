@@ -39,3 +39,38 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+  image:
+    name: Hosted image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build --tag orbit .
+      - name: Check the running site
+        run: |
+          docker run --detach --name orbit --publish 127.0.0.1:8080:80 orbit
+          for _ in $(seq 30); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' orbit)
+            [ "$state" = healthy ] && break
+            sleep 1
+          done
+          docker logs orbit
+          [ "$state" = healthy ]
+          site=http://127.0.0.1:8080
+          curl --fail --silent --show-error --dump-header page.txt --output page.html "$site/"
+          grep -qi '^content-security-policy: default-src' page.txt
+          grep -qi '^cache-control: no-cache' page.txt
+          script=$(grep -o '/assets/index-[^"]*\.js' page.html)
+          curl --fail --silent --compressed --dump-header script.txt --output /dev/null "$site$script"
+          grep -qi '^content-type: \(text\|application\)/javascript' script.txt
+          grep -qi '^content-encoding: gzip' script.txt
+          grep -qi '^content-security-policy: default-src' script.txt
+          curl --fail --silent --dump-header scan.txt --output scan.ps1 "$site/scan.ps1"
+          grep -qi '^content-type: text/plain; charset=utf-8' scan.txt
+          grep -qi '^content-security-policy: default-src' scan.txt
+          cmp scan.ps1 public/scan.ps1
+          curl --fail --silent --output /dev/null "$site/assets/hsr/StarRailRes-LICENSE.txt"
+          [ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$site/api/scanner/session")" = 404 ]

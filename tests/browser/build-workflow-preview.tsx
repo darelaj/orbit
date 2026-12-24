@@ -5,7 +5,6 @@ import ComparisonWorkspace from '../../src/features/comparison/ComparisonWorkspa
 import {inventorySlots,parseInventory} from '../../src/domain/inventory';
 import raw from '../fixtures/character-export.json';
 import '../../src/app/styles.css';
-import '../../src/app/fonts.css';
 
 // Synthetic browser acceptance never reads or replaces the owner's durable inventory.
 Object.defineProperty(globalThis,'indexedDB',{value:new IDBFactory()});

@@ -32,7 +32,7 @@ test('candidate transfer requires target and confirmation, resets buffs and neve
   await user.click(screen.getByRole('button',{name:'Use candidate SPD'}));
   expect(screen.getByRole('button',{name:'Confirm replacement'})).toHaveProperty('disabled',true);
   view.rerender(<SpeedWorkspace source={{...source,panelSPD:150}}/>);
-  expect(screen.getByText(/Candidate snapshot:/).textContent).toContain('133.33333333333334');
+  expect(screen.getByText(/Synthetic candidate: base SPD/).textContent).toContain('133.33333333333334');
   await user.selectOptions(screen.getByLabelText('Replace member'),'1');
   await user.click(screen.getByRole('button',{name:'Cancel transfer'}));
   await user.click(screen.getByRole('button',{name:'Edit member 2 · Synthetic second'}));
@@ -44,13 +44,13 @@ test('candidate transfer requires target and confirmation, resets buffs and neve
   expect(screen.getByLabelText('Member 2 additional SPD %')).toHaveProperty('value','0');
   expect(screen.getByLabelText('Member 2 additional flat SPD')).toHaveProperty('value','0');
   expect(screen.getByLabelText('Member 2 initial advance %')).toHaveProperty('value','0');
-  expect(screen.getByText('ocr · Candidate · Synthetic candidate')).toBeTruthy();
+  expect(screen.getByText('ocr, Candidate · Synthetic candidate')).toBeTruthy();
   view.rerender(<SpeedWorkspace source={{...source,panelSPD:150}}/>);
   expect(screen.getByLabelText('Member 2 panel SPD')).toHaveProperty('valueAsNumber',source.panelSPD);
   await user.type(screen.getByLabelText('Member 2 additional flat SPD'),'5');
-  expect(screen.getByText('ocr · Candidate · Synthetic candidate')).toBeTruthy();
+  expect(screen.getByText('ocr, Candidate · Synthetic candidate')).toBeTruthy();
   await user.clear(screen.getByLabelText('Member 2 panel SPD'));await user.type(screen.getByLabelText('Member 2 panel SPD'),'140');
-  expect(screen.getByText('manual · Manual input')).toBeTruthy();
+  expect(screen.getByText('manual, Manual input')).toBeTruthy();
   expect(saveTeam).not.toHaveBeenCalled();
   vi.mocked(saveTeam).mockRejectedValueOnce(new Error('Storage full'));
   await user.click(screen.getByRole('button',{name:'Save team'}));expect(await screen.findByRole('alert')).toHaveProperty('textContent','Storage full');
@@ -72,8 +72,8 @@ test('named action order and cycle counts use the existing unrounded model; ledg
   await user.click(screen.getByText('Unbuffed cycle target',{exact:true}));
   expect(screen.getByText(/Required unbuffed SPD ≈ 133.333333333/)).toBeTruthy();
   const cycles=screen.getByLabelText('Cycles');await user.clear(cycles);await user.type(cycles,'20');
-  expect(screen.getByText('Chronological actions · page 1 of 2')).toBeTruthy();
-  await user.click(screen.getByRole('button',{name:'Next actions'}));expect(screen.getByText('Chronological actions · page 2 of 2')).toBeTruthy();
+  expect(screen.getByText('Chronological actions, page 1 of 2')).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'Next actions'}));expect(screen.getByText('Chronological actions, page 2 of 2')).toBeTruthy();
 });
 
 test('incomplete and extreme inputs hide results, and clearing drafts does not replace saved data',async()=>{

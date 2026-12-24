@@ -63,6 +63,6 @@ test('ten thousand relics remain paginated while catalogue filters compose and r
   await user.selectOptions(screen.getByLabelText('Equipped character'), '1308');
   expect(screen.getByText('625 of 10000 imported relics')).toBeTruthy();
   expect(screen.getByText('Page 1 of 14')).toBeTruthy();
-  await user.click(screen.getByRole('button', {name:'Reset inventory filters'}));
+  await user.click(screen.getByRole('button', {name:'Reset filters'}));
   expect(screen.getByText('10000 of 10000 imported relics')).toBeTruthy();
 });

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { GameImage } from './Equipment';
+import { CharacterLoadout, GameImage } from './Equipment';
 
 afterEach(() => { cleanup(); localStorage.clear(); history.replaceState(null, '', '/'); });
 
@@ -15,6 +15,19 @@ test('keyboard skip link preserves the current calculation workspace', async () 
     expect(document.activeElement).toBe(document.getElementById('main'));
     expect(location.hash).toBe(destination==='Comparison'?'#comparison':destination==='Optimizer'?'#optimizer':'#speed');
     expect(screen.getByRole('heading',{level:1,name:destination==='Comparison'?'Build comparison':destination==='Optimizer'?'Relic optimizer':'Speed tuning'})).toBeTruthy();
+  }
+});
+
+test('workspace links never target an element, so switching views starts at the top with only relevant controls', async () => {
+  const user=userEvent.setup();render(<App/>);
+  expect(screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBeNull();
+  for(const name of ['Comparison','Optimizer','Speed tuning','Inventory']){
+    document.documentElement.scrollTop=500;
+    await user.click(screen.getByRole('link',{name}));
+    expect(document.getElementById(location.hash.slice(1))).toBeNull();
+    expect(document.documentElement.scrollTop).toBe(0);
+    expect(!!screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBe(name!=='Inventory');
+    expect(!!screen.queryByRole('button',{name:'Exit demo'})).toBe(name==='Inventory');
   }
 });
 
@@ -98,10 +111,20 @@ test('leaving the demo removes equipment and both entry actions restore it', asy
 });
 
 test('failed artwork retains a named fallback', () => {
-  render(<GameImage file="missing.png" alt="Acheron artwork" character />);
+  render(<GameImage file="missing.png" alt="Acheron artwork" />);
   fireEvent.error(screen.getByRole('img', { name: 'Acheron artwork' }));
-  expect(screen.getByRole('img', { name: 'Acheron artwork' }).textContent).toBe('Artwork unavailable');
+  expect(screen.getByRole('img', { name: 'Acheron artwork' }).textContent).toBe('Image unavailable');
   render(<GameImage file="missing-icon.png" alt="" />);
   fireEvent.error(screen.getByAltText(''));
   expect(screen.getAllByRole('img')).toHaveLength(1);
+});
+
+test('banner totals add main stats and substats, and say when a main stat is unknown', () => {
+  const relic = { id: '1', slot: 'Feet', name: 'Boots', set: 'Set', image: null, rarity: 5, level: 15, main: ['SPD', '25.03'] as [string, string], substats: [['ATK', '20'], ['ATK', '4.3%']] as [string, string][], owner: '', locked: false };
+  const banner = (value: string) => <CharacterLoadout characterId="none" name="Test" alt="Test" caption="" onSelect={() => {}} slots={[{ slot: 'Feet', selected: false, relic: { ...relic, main: ['SPD', value] } }]} />;
+  const view = render(banner('25.03'));
+  expect(screen.getByText('+25.0')).toBeTruthy(); expect(screen.getByText('+4.3%')).toBeTruthy();
+  expect(screen.queryByText(/Partial/)).toBeNull();
+  view.rerender(banner('Catalogue value unavailable'));
+  expect(screen.getByText(/Partial/)).toBeTruthy();
 });

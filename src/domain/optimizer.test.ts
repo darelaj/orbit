@@ -39,3 +39,12 @@ test('uncomputable builds are disclosed and index objective is explicitly separa
   const indexed=runSearch({...searchFixture,options:{...defaultOptions,objective:'crit-index'}});
   const best=indexed.results[0];expect(best.score).toBeCloseTo(best.totals.ATK*(1+best.totals['CRIT Rate_']/100*best.totals['CRIT DMG_']/100));
 });
+
+test('quick search varies every slot even when the pool is a multiple of the budget',()=>{
+  const relics=inventorySlots.flatMap(slot=>Array.from({length:10},(_,i)=>({...searchFixture.relics.find(r=>r.slot===slot)!,id:`${slot}-${i}`,substats:[{key:'SPD',value:i}]})));
+  const input={...searchFixture,relics,options:{...defaultOptions,mode:'limited' as const,budget:1000,objective:'SPD' as const}};
+  const report=runSearch(input);
+  expect(report.evaluated).toBe(1000);expect(report.exhaustive).toBe(false);
+  for(const slot of inventorySlots)expect(new Set(report.results.map(r=>r.loadout[slot]!.id)).size).toBeGreaterThan(1);
+  expect(runSearch(input)).toEqual(report);
+});

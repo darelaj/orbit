@@ -8,12 +8,12 @@ const portraitSource = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/${
 
 export function createOrbitServer({ scanner, dist }) {
   const token = randomBytes(32).toString('hex');
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.ps1': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${portraitSource}; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`);
+    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${portraitSource}; connect-src 'self' ws://127.0.0.1:23313; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`);
     const json = (code, value) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(value)); };
     const expectedHost = `127.0.0.1:${server.address()?.port}`;
     const origin = `http://${expectedHost}`;
@@ -32,6 +32,8 @@ export function createOrbitServer({ scanner, dist }) {
       try {
         if (path === '/api/scanner/status' && req.method === 'GET') return json(200, await scanner.status());
         if (path === '/api/scanner/scan' && req.method === 'POST') return json(202, scanner.start());
+        if (path === '/api/scanner/update' && req.method === 'POST') { scanner.update(); return json(202, { checking: true }); }
+        if (path === '/api/scanner/rollback' && req.method === 'POST') { await scanner.rollBack(); return json(200, { restored: true }); }
         const match = /^\/api\/scanner\/scan\/([0-9a-f-]{36})(\/result)?$/.exec(path);
         if (match && match[2] && req.method === 'GET') {
           const result = scanner.result(match[1]);
@@ -47,6 +49,7 @@ export function createOrbitServer({ scanner, dist }) {
       const file = await realpath(resolve(root, path === '/' ? 'index.html' : `.${path}`));
       if (!file.startsWith(root + sep)) return json(403, { error: 'Invalid path.' });
       const bytes = await readFile(file);
+      if (path.startsWith('/assets/')) res.setHeader('Cache-Control', 'private, max-age=86400');
       res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
       res.end(req.method === 'HEAD' ? undefined : bytes);
     } catch { return json(404, { error: 'File unavailable. Build Orbit with npm run build first.' }); }

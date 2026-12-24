@@ -1,5 +1,5 @@
 import setData from '../data/relic-sets.json';
-import { CATALOGUE_PIN, catalogueItem, mainStatValue } from './catalogue';
+import { supportedPin, catalogueItem, mainStatValue } from './catalogue';
 import { inventorySlots, type InventoryRelic, type InventorySlot } from './inventory';
 
 export const statKeys = ['HP','ATK','DEF','SPD','HP_','ATK_','DEF_','SPD_','CRIT Rate_','CRIT DMG_','Effect Hit Rate_','Effect RES_','Break Effect_','Energy Regeneration Rate_','Outgoing Healing Boost_','Physical DMG Boost_','Fire DMG Boost_','Ice DMG Boost_','Lightning DMG Boost_','Wind DMG Boost_','Quantum DMG Boost_','Imaginary DMG Boost_','Elation DMG Boost_'] as const;
@@ -20,7 +20,7 @@ export function validateProfile(profile: BuildProfile) {
   if (profile.characterId !== undefined && (typeof profile.characterId !== 'string' || !profile.characterId.trim() || profile.characterId.length > 500 || (profile.origin && profile.origin.characterId !== profile.characterId))) throw new Error('Invalid or conflicting profile character identity.');
   if (profile.origin) {
     const o = profile.origin;
-    if (typeof o.characterId !== 'string' || !o.characterId || o.characterId.length > 500 || o.cataloguePin !== CATALOGUE_PIN || typeof o.key !== 'string' || !o.key || o.key.length > 10000 || !['baseline', 'edited'].includes(o.mode) || !Array.isArray(o.notes) || o.notes.length > 20 || o.notes.some(n => typeof n !== 'string' || n.length > 600)) throw new Error('Unsupported or invalid profile provenance.');
+    if (typeof o.characterId !== 'string' || !o.characterId || o.characterId.length > 500 || !supportedPin(o.cataloguePin) || typeof o.key !== 'string' || !o.key || o.key.length > 10000 || !['baseline', 'edited'].includes(o.mode) || !Array.isArray(o.notes) || o.notes.length > 20 || o.notes.some(n => typeof n !== 'string' || n.length > 600)) throw new Error('Unsupported or invalid profile provenance.');
   }
   if (!profile.name.trim() || profile.name.length > 100) throw new Error('Enter a character/profile name (up to 100 characters).');
   for (const value of [...Object.values(profile.base), ...Object.values(profile.cone), ...Object.values(profile.corrections)]) if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1000000) throw new Error('Profile values must be finite numbers within ±1,000,000.');

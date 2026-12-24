@@ -264,7 +264,7 @@ Propose manual updates for the MVP. Define web/Companion API versions and capabi
 
 ### Hosting and existing data
 
-Select the provider and final domain later. The website needs HTTPS, correct asset/Worker MIME types, a compatible Content Security Policy, working hash navigation, stable asset paths and deliberate caching. Publish no Node capture endpoint, secrets, cache files or personal fixtures. Review existing asset notices for public distribution before release. No hosting deployment or DNS change happens in this planning task.
+Select the provider and final domain later. The website needs HTTPS, correct asset/Worker MIME types, a compatible Content Security Policy, working page addresses, stable asset paths and deliberate caching. Publish no Node capture endpoint, secrets, cache files or personal fixtures. Review existing asset notices for public distribution before release. No hosting deployment or DNS change happens in this planning task.
 
 IndexedDB belongs to an origin. A new hosted domain cannot automatically read the current localhost workspace; browser profiles and devices are also separate. [IndexedDB reference](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 

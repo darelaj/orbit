@@ -346,6 +346,10 @@ test('real loopback HTTP rejects foreign origins/hosts, unauthenticated commands
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = (path, options = {}) => fetch(base + path, options);
   assert.equal((await call('/')).status, 200);
+  const pages = [...(await readFile(new URL('../src/app/view.ts', import.meta.url), 'utf8')).matchAll(/id: '(\w+)'/g)].map(match => match[1]);
+  assert.ok((await readFile(new URL('../deploy/nginx.conf', import.meta.url), 'utf8')).includes(`^/(?:${pages.join('|')})/?$`));
+  for (const page of pages) assert.match((await call(`/${page}`)).headers.get('Content-Type'), /text\/html/);
+  assert.equal((await call('/unknown')).status, 404);
   assert.equal((await call('/.cache/scanner/runs')).status, 404);
   assert.equal((await call('/%2e%2e%2fpackage.json')).status, 403);
   const foreignHostStatus = await new Promise((accept, reject) => {

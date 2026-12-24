@@ -7,7 +7,7 @@ export default function PowerShellScan({ disabled, onPreview }: { disabled: bool
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
   const [error, setError] = useState('');
-  const command = `irm ${new URL('scan.ps1', document.baseURI).href} | iex`;
+  const command = `irm ${location.origin}/scan.ps1 | iex`;
   function receive(text: string) {
     setError('');
     if (!text.trimStart().startsWith('{')) { setError('The clipboard has no scan in it. Run the command, wait for Done, then paste.'); return; }
@@ -32,7 +32,7 @@ export default function PowerShellScan({ disabled, onPreview }: { disabled: bool
     <div><Button variant="primary" disabled={disabled} onClick={() => void paste()}>Paste scan</Button></div>
     {manual && <Field>Your browser blocked the paste button. Click here and press Ctrl+V.<TextArea rows={2} value="" disabled={disabled} onChange={() => {}} onPaste={event => { event.preventDefault(); receive(event.clipboardData.getData('text')); }} /></Field>}
     {error && <Alert>{error}</Alert>}
-    <p className="text-sm text-muted">The command runs <a className="font-medium text-link underline" href="scan.ps1" target="_blank" rel="noreferrer">this script</a>. It downloads the newest compatible release of the open-source Reliquary reader, checks the file, runs only the reader as Administrator, and deletes it after the scan. The copied result includes your UID, so do not share it. Orbit keeps only relics, characters and Light Cones, in this browser.</p>
+    <p className="text-sm text-muted">The command runs <a className="font-medium text-link underline" href="/scan.ps1" target="_blank" rel="noreferrer">this script</a>. It downloads the newest compatible release of the open-source Reliquary reader, checks the file, runs only the reader as Administrator, and deletes it after the scan. The copied result includes your UID, so do not share it. Orbit keeps only relics, characters and Light Cones, in this browser.</p>
     <p className="text-sm text-muted">If Windows Security blocks the command, leave your protection on. Run <a className="font-medium text-link underline" href="https://github.com/IceDynamix/reliquary-archiver/releases" target="_blank" rel="noreferrer">Reliquary Archiver</a> yourself, save its JSON file, and import that file here.</p>
   </div>;
 }

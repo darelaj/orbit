@@ -2,11 +2,17 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Page addresses and live site, 2026-12-24
+
+Pages now use `/inventory`, `/comparison`, `/optimizer` and `/speed`. 106 Vitest tests, 31 Node server tests, typecheck and the build passed. In the browser on the real Orbit server, an old `/#comparison` link moved to `/comparison`; links, **Improve this build**, Back and a direct load of `/speed` worked, without page reloads or console errors.
+
+The site deployed from PR #32 at https://orbit.chromazone.my.id returned the expected headers over HTTPS, and its `scan.ps1` matched the repository byte for byte. Real scans there are not verified. The new addresses are not deployed yet.
+
 ## Vite update and hosted image, 2026-12-24
 
 Vite 8.4.6 and parse5 8.1.1 replace the versions with published advisories; `npm audit` reports 0. 105 Vitest tests, 31 Node server tests, typecheck and the production build passed. On the real Orbit server, Comparison and Optimizer loaded and an Acheron search in the Worker finished without console errors. A clean `npm ci` for Linux x64 installed the needed native packages.
 
-The Docker image was not built here: this PC has no Docker. The CI job **Hosted image** builds and checks it once the branch is in a pull request.
+This PC has no Docker. The CI job **Hosted image** built and checked the image in PR #32 and passed.
 
 ## Import while in the game, 2026-12-24
 

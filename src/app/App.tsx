@@ -6,24 +6,16 @@ import { demoRelics, slots, type Slot } from './demo';
 import { RelicCard, RelicDetails, RelicIcon } from './Equipment';
 import { Button, Icon, Notice } from './ui';
 import { CharacterEquipment, InventoryFilters, ScannerGuide, demoView, type LockFilter, type SortOrder } from './Workspace';
-
-type View = 'inventory' | 'comparison' | 'optimizer' | 'speed';
-const views: { id: View; label: string; title: string }[] = [
-  { id: 'inventory', label: 'Inventory', title: 'Relic inventory' },
-  { id: 'comparison', label: 'Comparison', title: 'Build comparison' },
-  { id: 'optimizer', label: 'Optimizer', title: 'Relic optimizer' },
-  { id: 'speed', label: 'Speed tuning', title: 'Speed tuning' },
-];
-function viewFromHash(): View { return views.find(v => `#${v.id}` === location.hash)?.id ?? 'inventory'; }
+import { currentView, openView, viewAt, views } from './view';
 
 export default function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [themeStored, setThemeStored] = useState(true);
   const [demo, setDemo] = useState(true);
   const [hasInventory, setHasInventory] = useState(false);
-  const [view, setView] = useState(viewFromHash);
+  const [view, setView] = useState(currentView);
   const shownView = useRef(view);
-  useEffect(() => { const syncView = () => { if (location.hash !== '#main') setView(viewFromHash()); }; window.addEventListener('hashchange', syncView); return () => window.removeEventListener('hashchange', syncView); }, []);
+  useEffect(() => { const syncView = () => setView(currentView()); window.addEventListener('popstate', syncView); return () => window.removeEventListener('popstate', syncView); }, []);
   useLayoutEffect(() => { if (shownView.current !== view) document.documentElement.scrollTop = 0; shownView.current = view; }, [view]);
   const [slot, setSlot] = useState<Slot | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -59,15 +51,23 @@ export default function App() {
     setSelectedId(id);
     if (openDialog) detail.current?.showModal?.();
   }
-  function toggleDemo() { setView('inventory'); location.hash = 'inventory'; setDemo(!demo); resetFilters(); setSelectedId('demo-body-01'); }
+  function toggleDemo() { openView('inventory'); setDemo(!demo); resetFilters(); setSelectedId('demo-body-01'); }
+
+  // Page links switch in place, so unsaved drafts survive. Ctrl+click and similar still open a new tab.
+  function followLink(event: React.MouseEvent) {
+    const link = (event.target as Element).closest('a');
+    const target = link && link.origin === location.origin && !link.target && !link.hash ? viewAt(link.pathname) : undefined;
+    if (!target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); openView(target);
+  }
 
   const heading = <><h1 className="mr-auto text-3xl font-extrabold tracking-tight sm:text-4xl">{view === 'inventory' && !demo && !hasInventory ? 'Your inventory is empty' : views.find(v => v.id === view)!.title}</h1>{view === 'inventory' ? <>{demo ? <span className="text-sm font-semibold text-link">Demo, 8 example relics</span> : null}<Button onClick={toggleDemo}>{demo ? 'Exit demo' : 'Open demo'}</Button></> : null}</>;
 
-  return <div className="mx-auto flex min-h-dvh max-w-[1680px] flex-col px-4 sm:px-6 lg:px-10">
+  return <div className="mx-auto flex min-h-dvh max-w-[1680px] flex-col px-4 sm:px-6 lg:px-10" onClick={followLink}>
     <a className="fixed -top-20 left-4 z-50 rounded-full bg-pop px-5 py-3 font-semibold text-on-pop focus:top-3" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
     <header className="flex min-h-20 flex-wrap items-center gap-x-6 gap-y-2 py-3">
-      <a className="inline-flex min-h-11 items-center text-[28px] font-extrabold tracking-tight" href="#inventory" aria-label="Orbit, relic inventory">Orbit</a>
-      <nav className="order-last flex basis-full gap-1 max-md:justify-between md:order-none md:basis-auto" aria-label="Workspace">{views.map(v => <a key={v.id} className="flex min-h-11 items-center rounded-full px-1.5 text-[13px] font-semibold min-[420px]:px-2 min-[420px]:text-sm whitespace-nowrap hover:bg-soft aria-[current=page]:bg-ink aria-[current=page]:text-page sm:px-4.5 sm:text-base" href={`#${v.id}`} onClick={() => setView(v.id)} aria-current={view === v.id ? 'page' : undefined}>{v.label}</a>)}</nav>
+      <a className="inline-flex min-h-11 items-center text-[28px] font-extrabold tracking-tight" href="/inventory" aria-label="Orbit, relic inventory">Orbit</a>
+      <nav className="order-last flex basis-full gap-1 max-md:justify-between md:order-none md:basis-auto" aria-label="Workspace">{views.map(v => <a key={v.id} className="flex min-h-11 items-center rounded-full px-1.5 text-[13px] font-semibold min-[420px]:px-2 min-[420px]:text-sm whitespace-nowrap hover:bg-soft aria-[current=page]:bg-ink aria-[current=page]:text-page sm:px-4.5 sm:text-base" href={`/${v.id}`} aria-current={view === v.id ? 'page' : undefined}>{v.label}</a>)}</nav>
       <div className="ml-auto flex items-center gap-2"><Button onClick={() => guide.current?.showModal()}>Scanner guide</Button><button className="grid size-11 place-items-center rounded-full border border-line bg-card hover:bg-soft" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}><Icon name={theme === 'dark' ? 'sun' : 'moon'} className="size-5" /></button></div>
     </header>
     <main id="main" className="min-w-0 flex-1 pt-3 pb-14 outline-none" tabIndex={-1}>

@@ -1,3 +1,4 @@
+import { openView } from '../../app/view';
 import ScannerPanel from './ScannerPanel';
 import { PortraitRow } from '../../app/CharacterArtwork';
 import { detailBar, detailDialog, emptyState, relicGrid, sidePanel } from '../../app/layout';
@@ -143,7 +144,7 @@ export default function InventoryWorkspace({ visible, onInventory, heading, comp
       {hero && <CharacterLoadout characterId={hero} name={ownerName(hero)} alt={`${ownerName(hero)} artwork`} onSelect={id => select(id, true)}
         caption={[progression?.level && `Level ${progression.level}`, progression?.path, `${equippedCount} of 6 relics equipped`].filter(Boolean).join(', ')}
         slots={inventorySlots.map(s => { const relic = inventory.relics.find(r => r.slot === s && r.location === hero); return { slot: s, relic: relic && relicView(relic, names), selected: !!relic && relic.id === selected }; })}
-        action={names.has(hero) && <Button variant="pop" className="px-7 text-lg" onClick={() => { setBuildRequest({ owner: hero }); location.hash = 'comparison'; }}>Improve this build</Button>}
+        action={names.has(hero) && <Button variant="pop" className="px-7 text-lg" onClick={() => { setBuildRequest({ owner: hero }); openView('comparison'); }}>Improve this build</Button>}
         people={owners.length > 1 && <div className="mt-4"><PortraitRow label="Characters wearing relics" people={owners.map(id => ({ id, name: ownerName(id) }))} selected={hero} onSelect={setLoadoutOwner} /></div>} />}
       <div className="mt-12 grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_340px]"><div className="min-w-0">
         <div className="mb-4 flex scroll-mt-4 items-baseline justify-between gap-4" ref={results}><h2 className="text-3xl font-extrabold tracking-tight">Relic collection</h2><p className="text-muted tabular-nums" aria-live="polite">{filtered.length} of {inventory.relics.length} imported relics</p></div>

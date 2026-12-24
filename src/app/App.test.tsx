@@ -11,24 +11,38 @@ test('keyboard skip link preserves the current calculation workspace', async () 
   for(const destination of ['Comparison','Optimizer','Speed tuning']){
     await user.click(screen.getByRole('link',{name:destination}));
     screen.getByRole('link',{name:'Skip to content'}).focus();
-    await user.keyboard('{Enter}');fireEvent(window,new Event('hashchange'));
+    await user.keyboard('{Enter}');
     expect(document.activeElement).toBe(document.getElementById('main'));
-    expect(location.hash).toBe(destination==='Comparison'?'#comparison':destination==='Optimizer'?'#optimizer':'#speed');
+    expect(location.pathname+location.hash).toBe(destination==='Comparison'?'/comparison':destination==='Optimizer'?'/optimizer':'/speed');
     expect(screen.getByRole('heading',{level:1,name:destination==='Comparison'?'Build comparison':destination==='Optimizer'?'Relic optimizer':'Speed tuning'})).toBeTruthy();
   }
 });
 
-test('workspace links never target an element, so switching views starts at the top with only relevant controls', async () => {
+test('switching views starts at the top with only relevant controls', async () => {
   const user=userEvent.setup();render(<App/>);
   expect(screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBeNull();
   for(const name of ['Comparison','Optimizer','Speed tuning','Inventory']){
     document.documentElement.scrollTop=500;
     await user.click(screen.getByRole('link',{name}));
-    expect(document.getElementById(location.hash.slice(1))).toBeNull();
     expect(document.documentElement.scrollTop).toBe(0);
     expect(!!screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBe(name!=='Inventory');
     expect(!!screen.queryByRole('button',{name:'Exit demo'})).toBe(name==='Inventory');
   }
+});
+
+test('addresses open their page, old # links move to them, and Back returns', async () => {
+  history.replaceState(null,'','/#optimizer');
+  const user=userEvent.setup();const first=render(<App/>);
+  expect(location.pathname+location.hash).toBe('/optimizer');
+  expect(screen.getByRole('heading',{level:1,name:'Relic optimizer'})).toBeTruthy();
+  await user.click(screen.getByRole('link',{name:'Speed tuning'}));
+  history.back();
+  await screen.findByRole('heading',{level:1,name:'Relic optimizer'});
+  first.unmount();history.replaceState(null,'','/comparison/');render(<App/>);
+  expect(screen.getByRole('heading',{level:1,name:'Build comparison'})).toBeTruthy();
+  // Ctrl+click belongs to the browser.
+  expect(fireEvent.click(screen.getByRole('link',{name:'Inventory'}),{ctrlKey:true})).toBe(true);
+  expect(location.pathname).toBe('/comparison/');
 });
 
 test('comparison navigation preserves unsaved manual profile across views', async () => {

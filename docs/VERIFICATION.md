@@ -2,6 +2,12 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Vite update and hosted image, 2026-12-24
+
+Vite 8.4.6 and parse5 8.1.1 replace the versions with published advisories; `npm audit` reports 0. 105 Vitest tests, 31 Node server tests, typecheck and the production build passed. On the real Orbit server, Comparison and Optimizer loaded and an Acheron search in the Worker finished without console errors. A clean `npm ci` for Linux x64 installed the needed native packages.
+
+The Docker image was not built here: this PC has no Docker. The CI job **Hosted image** builds and checks it once the branch is in a pull request.
+
 ## Import while in the game, 2026-12-24
 
 105 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. UI tests cover one exact import, ignored update messages, a missing Reliquary, a lost connection, unsupported data, stopping, another import and unmount.

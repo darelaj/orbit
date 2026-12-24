@@ -168,6 +168,8 @@ This track does not block or expand O-11. Stabilize and obtain owner acceptance 
 
 ## O-10 hosted website and Windows Companion
 
+On 2026-12-24 the owner asked to prepare a static deployment with Coolify. That part is implemented (README, Deploy with Coolify). Everything below about the Companion stays planning-only.
+
 Status: planning only, requested 2026-11-06. This document does not authorize implementation, installation, capture, publishing, infrastructure purchases or changes to the current scanner boundary. No Companion installer or hosted-to-local connection exists yet. Last priority: do not start O-10 feasibility, packaging or deployment until the readiness gate below is met and the owner asks to proceed.
 
 ### Scan options researched 2026-12-24 (A and B implemented; nothing deployed)

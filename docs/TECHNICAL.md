@@ -206,6 +206,8 @@ Automatic updates (owner request, 2026-12-24) may replace the active engine with
 - Capture that starts mid-session cannot recover the list: later packets hold only changes, and their key was exchanged at login. Reading or changing game memory is out of scope: it conflicts with the game's anti-cheat and risks the account. Screen readers such as Kel-Z need no relogin but lose hidden SPD decimals.
 - From a hosted HTTPS page, Chromium puts this connection behind a local network permission. An allowed connection from HTTPS is not verified yet.
 
+**Hosted image.** `Dockerfile` serves only `dist` through nginx (`deploy/`). Missing paths return 404 rather than `index.html`: pages use `#` routes, and an HTML answer for `scan.ps1` would be piped into PowerShell. The content policy must equal the one in `server/http.mjs`; a test compares them. CI builds the image and checks its health, headers and script.
+
 `npm.cmd start` builds, reserves the origin, verifies/provisions on Windows x64 and enables controls; `npm.cmd run scanner:setup` only provisions. Dev/preview are frontend-only and show connection guidance. Helpers use a process-scoped policy; no global Windows policy changes. No capture starts during install, startup, health checks, build or tests.
 
 API requires valid Host/Origin, no CORS and a per-runtime random token on all job/result requests:

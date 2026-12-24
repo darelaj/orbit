@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.cache
+.tools
+.env*
+node_modules
+dist
+coverage
+docs
+*.log
+inventory*.json
+archive_output*.json
+*.pcap
+*.pcapng
+*.etl

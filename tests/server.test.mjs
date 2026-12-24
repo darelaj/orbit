@@ -359,6 +359,8 @@ test('real loopback HTTP rejects foreign origins/hosts, unauthenticated commands
   const response = await call('/api/scanner/session', { headers });
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
   const policy=response.headers.get('Content-Security-Policy');
+  const hosted=await readFile(new URL('../deploy/headers.conf',import.meta.url),'utf8');
+  assert.equal(/Content-Security-Policy "([^"]+)"/.exec(hosted)?.[1],policy,'deploy/headers.conf must match server/http.mjs');
   const artwork=JSON.parse(await readFile(new URL('../src/data/character-art.json',import.meta.url),'utf8'));
   assert.ok(policy.includes(`img-src 'self' data: blob: https://raw.githubusercontent.com/Mar-7th/StarRailRes/${artwork.pin}/image/character_portrait/;`));
   assert.ok(policy.includes("connect-src 'self' ws://127.0.0.1:23313;"));

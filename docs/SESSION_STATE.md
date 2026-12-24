@@ -6,6 +6,6 @@ Current work: the interface was rebuilt in the owner's chosen showcase style wit
 
 Checks: 105 Vitest, 31 Node server tests, typecheck, production build and synthetic browser QA passed; details and gaps in VERIFICATION. No owned services remain.
 
-PowerShell scan and Paste scan are implemented (TECHNICAL, Scanner); nothing is deployed. **Get from Reliquary** imports while in the game when Reliquary was open at login. Owner should try both once with HSR. Decision pending: which speed proposal to build (PLAN).
+PowerShell scan and Paste scan are implemented (TECHNICAL, Scanner); nothing is deployed. The Coolify image is prepared (README); it is unbuilt until the CI job Hosted image runs on a PR. **Get from Reliquary** imports while in the game when Reliquary was open at login. Owner should try both once with HSR. Decision pending: which speed proposal to build (PLAN).
 
 Next: owner runs a real scan from Click to Start; this is the first real use of the automatically installed engine (v0.21.0 at the time of writing). Push/PR/merge only if requested, dependencies first. O-10 stays planning-only, last priority; leaderboard deferred.

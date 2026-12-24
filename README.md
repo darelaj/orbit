@@ -249,9 +249,20 @@ Enka UID lookup supplies public showcase data and cannot provide every unequippe
 
 No personal inventory, game credentials, or packet captures are included in this repository.
 
+## Deploy with Coolify
+
+The [`Dockerfile`](Dockerfile) builds Orbit and serves it as a static site with nginx. There is no database, volume or environment variable: every visitor's data stays in their own browser. The one-click scanner in `server/` is not included; visitors use **Get from Reliquary**, the PowerShell command or a JSON import.
+
+1. In Coolify, add an application from this GitHub repository and choose the branch to deploy.
+2. Set **Build Pack** to **Dockerfile**, **Base Directory** to `/` and **Ports Exposes** to `80`. Do not use Nixpacks: `npm start` runs the local scanner server, which accepts only `127.0.0.1`.
+3. Set a domain that starts with `https://`. Use a domain or subdomain, not a subfolder. The copy and paste buttons and the Reliquary link need HTTPS.
+4. Deploy. Then open the site, and run `irm https://your-domain/scan.ps1` without `| iex` to check that the script is shown as text.
+
+Saved data belongs to one address. To move from `127.0.0.1`, download the inventory, builds and team backups there and import them on the new site.
+
 ## Documentation and contributing
 
-The [hosted website and Windows Companion plan](docs/PLAN.md#o-10-hosted-website-and-windows-companion) describes a future deployment option. It is planning only: there is currently no Companion installer, hosted-to-local pairing or public deployment. The local scanner commands above remain the implemented workflow.
+The [hosted website and Windows Companion plan](docs/PLAN.md#o-10-hosted-website-and-windows-companion) describes the Companion option. The Companion is planning only: there is currently no installer or hosted-to-local pairing. The local scanner commands above remain the implemented workflow.
 
 Read only the document and section needed for the task:
 

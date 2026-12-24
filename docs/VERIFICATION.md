@@ -2,6 +2,16 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Scanner updates, character images and clearer flows, 2026-12-24
+
+99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. New cases cover update selection, digest/size/marker/name rejection, restart and tampering, rollback, a missing engine, authenticated update routes, 98 automatic profiles (Seele and Firefly against hand-checked totals), the earlier data pin and all 99 icon files. The initial script fell from 517.91 kB to about 298 kB; the build tools (about 542 kB, mostly character data) load on first use.
+
+The updater ran against the live GitHub release metadata with an already downloaded v0.21.0 file in a scratch folder: digest, size and markers passed. The file was never executed.
+
+The production build under the real CSP, with a synthetic 99-character scan, was driven from scan to preview, replacement, **Improve this build**, optimizer, candidate and speed team at 1440px dark. All 99 icons loaded, no console errors. The four views had no horizontal overflow at 390px, checked in light.
+
+Not covered: a real scan or Administrator prompt with either engine version, v0.21.0 warp-data containment on a real run, in-game stat matching for the added characters, other browsers and screen readers.
+
 ## Visual refresh and quick-search fix, 2026-12-24
 
 Quick search could hold a slot at one relic for an entire run because its indices were evenly spaced. A regression test failed before the coprime-step change and passes after it. 96 Vitest tests, 19 Node scanner tests, strict typecheck and the production build passed; the existing >500 kB chunk advisory remains (517.91 kB).

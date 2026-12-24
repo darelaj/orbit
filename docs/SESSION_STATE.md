@@ -2,8 +2,8 @@
 
 Updated 2026-12-24 (Asia/Jakarta). Branch `feat/orbit-visual-refresh`, based on `fix/scanner-protocol-020` at `1c2e93b`, itself based on `test/build-workflow-acceptance` (`d7a3087`) and guidance commit `7b9b0c6`. Publication/integration of these branches is unchecked. Main baseline `5c122c4` contains O-11f/g through PRs #28/#29.
 
-Current work: review plus visual refresh; the owner relaxed strict Figma fidelity (see DESIGN, Current direction). Quick search now varies every slot. Storage formats and calculations are unchanged.
+Current work: automatic scanner updates with rollback, game data 4.7, bundled icons for all 99 character forms, automatic stats for 98 of them, icon picker, simpler flows and wording, build tools loaded on demand. Storage formats are unchanged; builds saved with the previous data pin still load.
 
-Checks: 96 Vitest, 19 Node scanner tests, typecheck, production build and synthetic browser QA passed; details and gaps in VERIFICATION. No owned services remain.
+Checks: 99 Vitest, 24 Node server tests, typecheck, production build and synthetic browser QA passed; details and gaps in VERIFICATION. No owned services remain.
 
-Next: owner reviews the new look with real data, then retries the scanner (0.20.0 pin) from Click to Start; actual current-game compatibility remains unverified. Push/PR/merge only if requested, dependencies first. O-10 stays planning-only, last priority; leaderboard deferred.
+Next: owner runs a real scan from Click to Start; this is the first real use of the automatically installed engine (v0.21.0 at the time of writing). `public/assets/hsr/1308.png` (4.6 MB) is unused and can be removed if the owner agrees. Push/PR/merge only if requested, dependencies first. O-10 stays planning-only, last priority; leaderboard deferred.

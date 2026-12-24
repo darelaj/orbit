@@ -32,7 +32,7 @@ test('candidate transfer requires target and confirmation, resets buffs and neve
   await user.click(screen.getByRole('button',{name:'Use candidate SPD'}));
   expect(screen.getByRole('button',{name:'Confirm replacement'})).toHaveProperty('disabled',true);
   view.rerender(<SpeedWorkspace source={{...source,panelSPD:150}}/>);
-  expect(screen.getByText(/Candidate snapshot:/).textContent).toContain('133.33333333333334');
+  expect(screen.getByText(/Synthetic candidate: base SPD/).textContent).toContain('133.33333333333334');
   await user.selectOptions(screen.getByLabelText('Replace member'),'1');
   await user.click(screen.getByRole('button',{name:'Cancel transfer'}));
   await user.click(screen.getByRole('button',{name:'Edit member 2 · Synthetic second'}));

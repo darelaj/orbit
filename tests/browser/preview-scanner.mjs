@@ -23,7 +23,7 @@ const scanner = new Scanner(join(root, '.cache', 'scanner-browser'), {
 const originalStatus = scanner.status.bind(scanner);
 scanner.status = async () => {
   const status = await originalStatus();
-  return { ...status, engineVersion: '0.19.0 (synthetic QA)', job: status.job ? { ...status.job, message: `Synthetic QA: ${status.job.message}` } : null };
+  return { ...status, engineVersion: '0.21.0 (synthetic QA)', job: status.job ? { ...status.job, message: `Synthetic QA: ${status.job.message}` } : null };
 };
 await scanner.initialize();
 const server = createOrbitServer({ scanner, dist: join(root, 'dist') });

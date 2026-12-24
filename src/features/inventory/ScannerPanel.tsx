@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { parseInventory, type Inventory } from '../../domain/inventory';
 import { decodeScannerStatus, scanIsBusy, scannerRequest, scannerSession, type ScannerStatus } from './scanner-api';
 
+function updateText({ update }: ScannerStatus) {
+  const next = update.version ? `Scanner ${update.version}` : 'A newer scanner';
+  return {
+    idle: '', off: 'Automatic updates are turned off.', checking: 'Checking for updates…', downloading: `Downloading scanner ${update.version}…`,
+    current: 'Up to date.', updated: 'Just updated.', failed: 'Could not check for updates. The installed version still works.',
+    incompatible: `${next} needs a newer Orbit. Update Orbit to use it.`, rejected: `${next} did not work here, so Orbit is staying on this version.`,
+  }[update.state];
+}
+
 export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled: boolean; onPreview: (inventory: Inventory) => void; onBusy: (busy: boolean) => void }) {
   const [runtime, setRuntime] = useState<ScannerStatus | null>(null);
   const [connection, setConnection] = useState<'connecting' | 'connected' | 'offline'>('connecting');
@@ -15,6 +24,9 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
   const revision = useRef(0);
   const actionPending = useRef(false);
   const pollAfterAction = useRef(() => {});
+  const requestedScan = useRef(false);
+  const act = useRef(run); act.current = run;
+  const updating = runtime?.update.state === 'checking' || runtime?.update.state === 'downloading';
   const busy = acting || scanIsBusy(runtime?.job?.state);
   useEffect(() => { callbacks.current.onBusy(busy); }, [busy]);
   useEffect(() => () => callbacks.current.onBusy(false), []);
@@ -31,7 +43,7 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
         if (abort.signal.aborted) return;
         if (current !== revision.current) return;
         setRuntime(next); setConnection('connected');
-        timer = setTimeout(() => void refresh(), scanIsBusy(next.job?.state) || next.job?.state === 'ready' ? 1000 : 5000);
+        timer = setTimeout(() => void refresh(), scanIsBusy(next.job?.state) || next.job?.state === 'ready' || next.update.state === 'checking' || next.update.state === 'downloading' ? 1000 : 5000);
       } catch {
         if (!abort.signal.aborted) { setRuntime(null); setConnection('offline'); token.current = ''; }
       }
@@ -40,12 +52,16 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
     void refresh();
     return () => { abort.abort(); clearTimeout(timer); };
   }, [reconnect]);
-  async function act(kind: 'start' | 'cancel' | 'review') {
+  // A scan started here opens its preview by itself. Saving still needs a confirmation.
+  const ready = runtime?.job?.state === 'ready' && !acting && !disabled;
+  useEffect(() => { if (ready && requestedScan.current) { requestedScan.current = false; void act.current('review'); } }, [ready]);
+  async function run(kind: 'start' | 'cancel' | 'review' | 'update' | 'rollback') {
     const abort = controller.current;
     if (!abort || abort.signal.aborted || !token.current || actionPending.current) return;
     actionPending.current = true; revision.current++; setActing(true); setError(''); setReviewedId('');
     try {
-      if (kind === 'start') await scannerRequest('scan', abort.signal, token.current, 'POST');
+      if (kind === 'start') { await scannerRequest('scan', abort.signal, token.current, 'POST'); requestedScan.current = true; }
+      else if (kind === 'update' || kind === 'rollback') await scannerRequest(kind, abort.signal, token.current, 'POST');
       else if (runtime?.job) {
         const path = `scan/${runtime.job.id}`;
         if (kind === 'review') {
@@ -61,21 +77,23 @@ export default function ScannerPanel({ disabled, onPreview, onBusy }: { disabled
     } finally { actionPending.current = false; if (!abort.signal.aborted) { setActing(false); pollAfterAction.current(); } }
   }
   return <div className="scanner-content">
-    <p>Read equipped and stored relics through Orbit's integrated Windows scanner. Your saved inventory changes only after you review and confirm the result.</p>
-    <ol><li>Open HSR and stay on the <strong>Click to Start</strong> screen.</li><li>Choose <strong>Scan inventory</strong> and approve the Windows Administrator request. Enter the game when Orbit says the scanner is listening.</li></ol>
-    <p className="fineprint">The web server stays under your normal user. Only the native reader requests elevation. A scan listens for up to 120 seconds; game-version support depends on the scanner engine.</p>
-    {connection === 'connecting' ? <p role="status">Connecting to the local scanner runtime…</p> : connection === 'offline' ? <div className="scanner-feedback"><p>Scanner runtime unavailable. Stop the dev or preview server, run <code>npm.cmd start</code> from the Orbit folder, then reconnect here.</p><button onClick={() => setReconnect(value => value + 1)}>Reconnect scanner</button></div> : runtime && <>
-      {!runtime.supported ? <p>Integrated scanning requires Windows x64. Use JSON import on this device.</p> : !runtime.installed ? <p>Scanner engine unavailable. Stop Orbit, run <code>npm.cmd run scanner:setup</code>, then <code>npm.cmd start</code>. Reconnect after startup.</p> : null}
-      <p className="scanner-state" role={runtime.job?.state === 'failed' ? 'alert' : 'status'}>{reviewedId === runtime.job?.id && runtime.job?.state === 'cancelled' ? 'Scan received and validated.' : runtime.job?.message || `Scanner ready · Reliquary ${runtime.engineVersion}. No scan started.`}</p>
+    {connection === 'connecting' ? <p role="status">Connecting to the scanner…</p> : connection === 'offline' ? <div className="scanner-feedback"><p>The scanner only works when Orbit runs from its own server. Close the current one, run <code>npm.cmd start</code> in the Orbit folder, then reconnect.</p><button onClick={() => setReconnect(value => value + 1)}>Reconnect scanner</button></div> : runtime && <>
+      {!runtime.supported ? <p>Scanning needs Windows x64. You can still import a JSON file on this device.</p> : !runtime.installed ? <p>The scanner is not installed. Check your internet connection, then choose Check for updates or restart Orbit.</p> : null}
+      <ol className="scanner-steps"><li>Open HSR and stay on <strong>Click to Start</strong>.</li><li>Choose <strong>Scan inventory</strong> and approve the Windows prompt.</li><li>Enter the game when Orbit says it is listening. You have 120 seconds.</li></ol>
+      <p className="scanner-state" data-state={runtime.job?.state} role={runtime.job?.state === 'failed' ? 'alert' : 'status'}>{reviewedId === runtime.job?.id && runtime.job?.state === 'cancelled' ? disabled ? 'Scan received. Check the summary below, then replace your inventory.' : 'Ready to scan.' : runtime.job?.message || 'Ready to scan.'}</p>
       <div className="scanner-actions">
-        <button className="primary" disabled={disabled || busy || !runtime.supported || !runtime.installed} onClick={() => void act('start')}>Scan inventory</button>
-        {runtime.job?.state === 'ready' && <button disabled={disabled || acting} onClick={() => void act('review')}>Review scan</button>}
-        {runtime.job && (scanIsBusy(runtime.job.state) || runtime.job.state === 'ready') && <button disabled={acting || runtime.job.state === 'discarding'} onClick={() => void act('cancel')}>Discard scan</button>}
-        {!busy && <button disabled={acting} onClick={() => setReconnect(value => value + 1)}>Reconnect scanner</button>}
+        <button className="primary" disabled={disabled || busy || !runtime.supported || !runtime.installed} onClick={() => void run('start')}>Scan inventory</button>
+        {runtime.job?.state === 'ready' && <button disabled={disabled || acting} onClick={() => void run('review')}>Review scan</button>}
+        {runtime.job && (scanIsBusy(runtime.job.state) || runtime.job.state === 'ready') && <button disabled={acting || runtime.job.state === 'discarding'} onClick={() => void run('cancel')}>Discard scan</button>}
       </div>
-      {scanIsBusy(runtime.job?.state) && <p className="fineprint">Discarding drops the result and waits for the native process to finish. Closing this panel does not stop a scan.</p>}
+      {scanIsBusy(runtime.job?.state) && <p className="fineprint">Closing this panel does not stop the scan. Discarding drops the result once the scanner finishes.</p>}
+      {runtime.supported && <div className="scanner-engine"><p>Reliquary scanner {runtime.engineVersion}. {updateText(runtime)}</p>
+        {runtime.update.state !== 'off' && <button className="quiet-button" disabled={busy || updating} onClick={() => void run('update')}>Check for updates</button>}
+        {runtime.update.canRollBack && <button className="quiet-button" disabled={busy || updating} onClick={() => void run('rollback')}>Use previous version</button>}
+      </div>}
+      <p className="fineprint">Nothing is saved until you confirm. Only the scanner itself runs as Administrator, and only during a scan.</p>
     </>}
-    {disabled && <p>Wait for the current import or finish its preview before scanning.</p>}
+    {disabled && !reviewedId && <p>Finish the current import first.</p>}
     {error && <p role="alert">{error}</p>}
   </div>;
 }

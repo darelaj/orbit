@@ -55,3 +55,5 @@
   .speed-opening small { grid-column: 2 / -1; text-align: left; }
   .speed-member-editor, .speed-timeline { padding: 16px; }
 }
+.speed-member-list button { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.speed-member-list .character-icon { display: inline-grid; grid-row: 1 / 4; width: 44px; height: 44px; font-size: 16px; }

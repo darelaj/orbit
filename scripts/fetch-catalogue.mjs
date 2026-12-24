@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-const pin = 'dbe8cdfcfb0bf657b9fe1cf92d5537f118ccb487';
+import { pin } from './pin.mjs';
 const base = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/${pin}/`;
 await mkdir('src/data', { recursive: true });
 await mkdir('public/assets/hsr/relic', { recursive: true });

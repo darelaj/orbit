@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CharacterArtwork } from './CharacterArtwork';
+import { CharacterArtwork, CharacterIcon } from './CharacterArtwork';
 
 type IconName = 'theme' | 'search' | 'lock' | 'unlock' | 'detail-lock';
 const iconFiles: Record<IconName, { dark: string; light: string; size: number }> = {
@@ -27,7 +27,7 @@ export function GameImage({ file, alt, character = false }: { file: string; alt:
 export type RelicView = {
   id: string; slot: string; name: string; shortName?: string; set: string; shortSet?: string;
   image: string | null; rarity: number; level: number; main: [string, string]; substats: [string, string][];
-  owner: string; locked: boolean; discarded?: boolean;
+  owner: string; ownerId?: string; locked: boolean; discarded?: boolean;
 };
 
 export function RelicIcon({ image, rarity, alt = '' }: { image: string | null; rarity: number; alt?: string }) {
@@ -50,7 +50,7 @@ export function RelicDetails({ relic, position, alternatives, source }: { relic:
       <div className="detail-main"><span>{relic.main[0]}</span><strong>{relic.main[1]}</strong></div>
       <StatLedger stats={relic.substats} />
       {alternatives}
-      <dl className="item-meta"><div><dt>Equipped by</dt><dd>{relic.owner || 'Not equipped'}</dd></div>{relic.discarded ? <div><dt>Discard</dt><dd>Marked for discard</dd></div> : null}</dl>
+      <dl className="item-meta"><div><dt>Equipped by</dt><dd>{relic.owner ? <><CharacterIcon id={relic.ownerId} name={relic.owner} />{relic.owner}</> : 'Not equipped'}</dd></div>{relic.discarded ? <div><dt>Discard</dt><dd>Marked for discard</dd></div> : null}</dl>
       <p className="lock-status"><FigmaIcon name={relic.locked ? 'detail-lock' : 'unlock'} />{relic.locked ? 'Locked' : 'Unlocked'}</p>
       <details className="source-info"><summary>Source &amp; precision</summary>{source}</details>
     </div>
@@ -66,7 +66,7 @@ export function RelicCard({ relic, selected, onSelect }: { relic: RelicView; sel
       </span>
       <span className="card-primary"><span>{relic.main[0]}</span><strong>{relic.main[1]}</strong></span>
       <span className="card-substats">{relic.substats.map(([stat, value], i) => <span key={i}><span>{stat}</span><b>{value}</b></span>)}</span>
-      <span className="card-footer"><span><FigmaIcon name={relic.locked ? 'lock' : 'unlock'} />{relic.owner || 'Stored'}</span><span>{relic.discarded ? 'Discard' : relic.locked ? 'Locked' : 'Unlocked'}</span></span>
+      <span className="card-footer"><span>{relic.owner ? <CharacterIcon id={relic.ownerId} name={relic.owner} /> : null}{relic.owner || 'Not equipped'}</span><span><FigmaIcon name={relic.locked ? 'lock' : 'unlock'} />{relic.discarded ? 'Discard' : relic.locked ? 'Locked' : 'Unlocked'}</span></span>
     </button>
   );
 }

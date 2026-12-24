@@ -35,10 +35,10 @@ test('import → comparison → optimizer → B → team → reload preserves al
   expect((await loadInventory())?.relics).toHaveLength(6);
   await user.click(screen.getByRole('link',{name:'Comparison'}));
   await waitFor(()=>expect(screen.getByRole('group',{name:'Build workspace controls'})).toHaveProperty('disabled',false));
-  await user.selectOptions(screen.getByLabelText('Character'),'1308');await user.click(screen.getByRole('button',{name:'Load character'}));
-  await user.click(screen.getByText('Review profile',{exact:true}));
+  await user.click(within(screen.getByRole('group',{name:'Your characters'})).getByRole('button',{name:'Acheron'}));await user.click(screen.getByRole('button',{name:'Enter stats manually'}));
+  await user.click(screen.getByText('Base stats',{exact:true}));
   for(const [name,value] of [['Character base HP','1000'],['Character base ATK','500'],['Character base DEF','400'],['Character base SPD','100']]){await user.clear(screen.getByLabelText(name));await user.type(screen.getByLabelText(name),value);}
-  await user.type(screen.getByLabelText('Snapshot name'),'Acceptance reference');await user.click(screen.getByRole('button',{name:'Save candidate'}));
+  await user.type(screen.getByLabelText('Build name'),'Acceptance reference');await user.click(screen.getByRole('button',{name:'Save candidate'}));
   await waitFor(()=>expect(screen.getByRole('group',{name:'Build workspace controls'})).toHaveProperty('disabled',false));
   await user.click(screen.getByRole('link',{name:'Optimizer'}));await user.selectOptions(screen.getByLabelText('Goal'),'cv');await user.click(screen.getByRole('button',{name:'Find builds'}));
   await act(async()=>AcceptanceWorker.instances.at(-1)!.complete());
@@ -85,8 +85,8 @@ async function importFixture(user:ReturnType<typeof userEvent.setup>,value:unkno
 async function baselineTargets(user:ReturnType<typeof userEvent.setup>){
   await user.click(screen.getByRole('link',{name:'Comparison'}));
   await waitFor(()=>expect(screen.getByRole('group',{name:'Build workspace controls'})).toHaveProperty('disabled',false));
-  await user.selectOptions(screen.getByLabelText('Character'),'1308');
-  await user.click(screen.getByLabelText('Use pinned baseline kit'));await user.selectOptions(screen.getByLabelText('Profile Light Cone'),'none');
+  await user.click(within(screen.getByRole('group',{name:'Your characters'})).getByRole('button',{name:'Acheron'}));
+  await user.selectOptions(screen.getByLabelText('Light Cone'),'none');
   await user.click(screen.getByRole('button',{name:'Load character'}));
   await user.click(screen.getByRole('button',{name:'Find upgrades'}));
   await screen.findByRole('heading',{name:'Optimize this character'});
@@ -106,7 +106,7 @@ test('owned baseline → hard targets → legal candidate → saved build → co
   expect(screen.getByRole('row',{name:'SPD 101.000 134.000 +33.000'})).toBeTruthy();
   expect(screen.getByRole('row',{name:'CRIT DMG % 50.000 210.000 +160.000'})).toBeTruthy();
   expect(within(screen.getByLabelText('Candidate target status')).getByText('Candidate: Targets met')).toBeTruthy();
-  await user.type(screen.getByLabelText('Snapshot name'),'Target baseline');await user.click(screen.getByRole('button',{name:'Save candidate'}));
+  await user.type(screen.getByLabelText('Build name'),'Target baseline');await user.click(screen.getByRole('button',{name:'Save candidate'}));
   await waitFor(async()=>expect((await loadComparisons())[0].b.Hands?.id).toBe('best'));
   const pair=(await loadComparisons())[0];expect(pair.a.Hands?.id).toBe('target_1');expect(pair.profile.origin?.characterId).toBe('1308');
   await user.click(screen.getByRole('link',{name:'Speed tuning'}));await user.click(screen.getByRole('button',{name:'Load example team'}));await user.click(screen.getByRole('button',{name:'Use candidate SPD'}));
@@ -132,7 +132,7 @@ test('profile edits and reimport reject old search callbacks without relaxing ta
   vi.stubGlobal('Worker',AcceptanceWorker);const user=userEvent.setup();render(<App/>);
   const raw=targetInventory();await importFixture(user,raw);await baselineTargets(user);
   await user.click(screen.getByRole('button',{name:'Find builds'}));const old=AcceptanceWorker.instances.at(-1)!;
-  await user.click(screen.getByText('Review profile',{exact:true}));await user.clear(screen.getByLabelText('Character base SPD'));await user.type(screen.getByLabelText('Character base SPD'),'99');
+  await user.click(screen.getByText('Base stats',{exact:true}));await user.clear(screen.getByLabelText('Character base SPD'));await user.type(screen.getByLabelText('Character base SPD'),'99');
   expect(old.terminated).toBe(true);await act(async()=>old.complete());expect(screen.queryByRole('button',{name:'Compare build'})).toBeNull();
   await user.click(screen.getByRole('button',{name:'Find builds'}));const beforeImport=AcceptanceWorker.instances.at(-1)!;
   await user.click(screen.getByRole('link',{name:'Inventory'}));await importFixture(user,{...raw,relics:raw.relics.filter(r=>r._uid!=='best')});
@@ -154,9 +154,9 @@ test('legacy imports stay readable without fabricated progression and invalid re
   await waitFor(()=>expect(picker).toHaveProperty('disabled',false));
   await user.upload(picker,file({...targetInventory(),characters:[{id:'1308',name:'Invalid synthetic',level:'bad'}]}));
   expect((await screen.findByRole('alert')).textContent).toContain('level');expect(await loadInventory()).toEqual(legacy);
-  await user.click(screen.getByRole('link',{name:'Comparison'}));await user.selectOptions(screen.getByLabelText('Character'),'1308');await user.click(screen.getByLabelText('Use pinned baseline kit'));await user.selectOptions(screen.getByLabelText('Profile Light Cone'),'none');await user.click(screen.getByRole('button',{name:'Load character'}));
+  await user.click(screen.getByRole('link',{name:'Comparison'}));await user.click(within(screen.getByRole('group',{name:'Your characters'})).getByRole('button',{name:'Acheron'}));await user.selectOptions(screen.getByLabelText('Light Cone'),'none');await user.click(screen.getByRole('button',{name:'Load character'}));
   expect(within(screen.getByRole('region',{name:'Current build assessment'})).getByText('Profile incomplete',{exact:true})).toBeTruthy();
-  await user.click(screen.getByRole('button',{name:'Use manual profile'}));expect(screen.getByRole('button',{name:'Find upgrades'})).toHaveProperty('disabled',true);
-  await user.click(screen.getByText('Review profile',{exact:true}));expect(screen.getByLabelText('Character base SPD')).toHaveProperty('value','0');
+  await user.click(screen.getByRole('button',{name:'Enter stats manually'}));expect(screen.getByRole('button',{name:'Find upgrades'})).toHaveProperty('disabled',true);
+  await user.click(screen.getByText('Base stats',{exact:true}));expect(screen.getByLabelText('Character base SPD')).toHaveProperty('value','0');
   expect(await loadComparisons()).toEqual([]);expect(await loadTeam()).toBeNull();
 },20000);

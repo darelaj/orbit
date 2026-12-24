@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import fixture from '../../tests/fixtures/character-export.json';
 import { parseInventory } from './inventory';
 import { calculateBuild } from './comparison';
-import { resolveCharacterProfile } from './character-profiles';
+import { hasCharacterProfile, resolveCharacterProfile } from './character-profiles';
+import profileData from '../data/stat-profiles.json';
 import { decodeComparisons, encodeComparisons } from '../storage/comparison';
 
 function inventory(id = '1308', path = 'Nihility') {
@@ -34,6 +35,23 @@ test('reviewed character growth and anchor-mapped minor Traces match independent
   expect(bronya.base.SPD).toBe(99);
   expect(bronya.base.HP).toBeCloseTo(1241.856);
   expect(bronya.corrections['CRIT DMG_']).toBeCloseTo(74);
+});
+
+test('extended profiles match hand-checked level 80 stats, with flat SPD Traces added as points', () => {
+  const seele = resolveCharacterProfile(inventory('1102', 'Hunt'), '1102', options).profile!;
+  expect(seele.base.HP).toBeCloseTo(931.392, 3); expect(seele.base.ATK).toBeCloseTo(640.332, 3); expect(seele.base.SPD).toBe(115);
+  expect(seele.corrections['ATK_']).toBeCloseTo(28); expect(seele.corrections['CRIT DMG_']).toBeCloseTo(74);
+  // Firefly: 104 base SPD and one +5 flat Trace.
+  const firefly = resolveCharacterProfile(inventory('1310', 'Destruction'), '1310', options).profile!;
+  expect(firefly.corrections.SPD).toBe(5); expect(firefly.corrections['Break Effect_']).toBeCloseTo(37.3);
+  expect(calculateBuild(firefly, {}).totals.SPD).toBe(109);
+  // Welt's enhanced Traces grant different stats, so Orbit does not guess.
+  expect(resolveCharacterProfile(inventory('1004', 'Nihility'), '1004', options).profile).toBeNull();
+  for (const id of ['constructor', '__proto__']) expect(hasCharacterProfile(id)).toBe(false);
+  for (const id of Object.keys(profileData.characters)) {
+    const result = resolveCharacterProfile(inventory(id, Reflect.get(profileData.characters, id).path), id, options);
+    expect(result.issues, id).toEqual([]); expect(calculateBuild(result.profile!, {}).totals.SPD, id).toBeGreaterThan(80);
+  }
 });
 
 test('low-level boundaries, explicit Light Cone choice and Path mismatch retain correct base math', () => {
@@ -87,6 +105,9 @@ test('snapshot identity preserves profile source and explicit edits, while legac
   expect(decodeComparisons(encodeComparisons([{ ...pair, profile: legacy }]))[0].profile.origin).toBeUndefined();
   const bad = JSON.parse(encodeComparisons([pair]));
   // Reject source metadata independently from the still-valid numerical profile.
+  // Builds saved before the 4.7 data update stay loadable.
+  bad.items[0].profile.origin.cataloguePin = 'dbe8cdfcfb0bf657b9fe1cf92d5537f118ccb487';
+  expect(decodeComparisons(JSON.stringify(bad))).toHaveLength(1);
   bad.items[0].profile.origin.cataloguePin = 'unknown';
   expect(() => decodeComparisons(JSON.stringify(bad))).toThrow();
 });

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "npm run build && node server/start.mjs",
+    "data:update": "node scripts/fetch-character-art.mjs && node scripts/fetch-catalogue.mjs && node scripts/fetch-profiles.mjs && node scripts/fetch-sets.mjs && python scripts/fetch-character-icons.py",
     "scanner:setup": "node scripts/setup-scanner.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",

@@ -1,8 +1,12 @@
 import affixData from '../data/relic-main-affixes.json';
 import itemData from '../data/relic-catalogue.json';
+import artData from '../data/character-art.json';
 import { inventorySlots, type InventoryRelic } from './inventory';
 
-export const CATALOGUE_PIN = 'dbe8cdfcfb0bf657b9fe1cf92d5537f118ccb487';
+export const CATALOGUE_PIN = artData.pin;
+// Earlier pins whose sets, stat growth and profiles are all unchanged in the current data, so saved builds keep their results.
+const compatiblePins = ['dbe8cdfcfb0bf657b9fe1cf92d5537f118ccb487'];
+export function supportedPin(pin: unknown) { return pin === CATALOGUE_PIN || compatiblePins.some(known => known === pin); }
 const properties: Record<string, string> = {
   HP: 'HPAddedRatio', ATK: 'AttackAddedRatio', DEF: 'DefenceAddedRatio', SPD: 'SpeedDelta',
   'CRIT Rate': 'CriticalChanceBase', 'CRIT DMG': 'CriticalDamageBase', 'Outgoing Healing Boost': 'HealRatioBase',

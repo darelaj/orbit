@@ -45,7 +45,7 @@ export default function App() {
   const selectedIndex = visibleRelics.findIndex(relic => relic.id === selectedId);
   const selectedPosition = selectedIndex >= 0 ? `${String(selectedIndex + 1).padStart(2, '0')} / ${String(visibleRelics.length).padStart(2, '0')}` : 'Outside results';
 
-  const details = <RelicDetails relic={selected && demoView(selected)} position={selectedPosition} source={<><p>These synthetic relics are demo data, not your inventory. Their values are not used to calculate build stats or damage.</p><p className="item-id">Demo ID: {selected?.id}</p></>} />;
+  const details = <RelicDetails relic={selected && demoView(selected)} position={selectedPosition} source={<><p>This is an example relic, not one of yours. It is not used in any calculation.</p><p className="item-id">Demo ID: {selected?.id}</p></>} />;
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -67,7 +67,7 @@ export default function App() {
     </header>
     <main id="main" tabIndex={-1}>
       {!themeStored ? <p className="notice" role="status">Theme changed for this session. Your browser could not save the preference.</p> : null}
-      <div className="page-heading"><h1>{view === 'inventory' && !demo && !hasInventory ? 'Your inventory is empty' : views.find(v => v.id === view)!.title}</h1>{view === 'inventory' ? <div className="page-actions">{demo ? <span className="demo-label">Demo with 8 synthetic relics</span> : null}<button className="quiet-button" onClick={toggleDemo}>{demo ? 'Exit demo' : 'Open demo'}</button></div> : null}</div>
+      <div className="page-heading"><h1>{view === 'inventory' && !demo && !hasInventory ? 'Your inventory is empty' : views.find(v => v.id === view)!.title}</h1>{view === 'inventory' ? <div className="page-actions">{demo ? <span className="demo-label">Demo, 8 example relics</span> : null}<button className="quiet-button" onClick={toggleDemo}>{demo ? 'Exit demo' : 'Open demo'}</button></div> : null}</div>
       <InventoryWorkspace speedVisible={view === 'speed'} optimizerVisible={view === 'optimizer'} comparisonVisible={view === 'comparison'} visible={!demo && view === 'inventory'} onInventory={() => { setHasInventory(true); setDemo(false); }} />
       {view !== 'inventory' ? null : demo ? <div className="equipment-workspace">
         <div className="collection-workspace">
@@ -81,12 +81,12 @@ export default function App() {
         </div>
         <aside className="detail-panel" aria-label="Selected relic">{details}</aside>
       </div> : !hasInventory ? <div className="empty-workspace">
-        <section className="empty-demo" aria-labelledby="empty-heading"><div className="empty-art" aria-hidden="true">{['117_0.png','117_2.png','314_0.png'].map(file => <RelicIcon key={file} image={file} rarity={5} />)}</div><h2 id="empty-heading">Start with the demo</h2><p>Explore Acheron's equipment with eight synthetic relics. The demo is not connected to a game account.</p><button className="primary" onClick={toggleDemo}>Explore demo</button><p className="fineprint">Scan from HSR or import a scanner JSON above to open your own inventory.</p></section>
+        <section className="empty-demo" aria-labelledby="empty-heading"><div className="empty-art" aria-hidden="true">{['117_0.png','117_2.png','314_0.png'].map(file => <RelicIcon key={file} image={file} rarity={5} />)}</div><h2 id="empty-heading">Start with the demo</h2><p>Look around with eight example relics on Acheron. Nothing here touches your account.</p><button className="primary" onClick={toggleDemo}>Explore demo</button><p className="fineprint">Ready for your own? Scan from HSR or import a file above.</p></section>
         <section className="preparation-panel" aria-label="Prepare your inventory"><ScannerGuide /></section>
       </div> : null}
     </main>
     <footer className="app-footer"><span>Inventory data stays in this browser. No account needed.</span><div><a href="https://github.com/darelaj/orbit" target="_blank" rel="noreferrer">Source Orbit</a><a href="https://github.com/darelaj/orbit/blob/main/docs/SOURCES.md#asset-and-font-sources" target="_blank" rel="noreferrer">Asset &amp; font credits</a></div></footer>
     <dialog ref={guide} className="guide-dialog" aria-labelledby="guide-heading"><div className="dialog-header"><h2 id="guide-heading">Scanner guide</h2><button onClick={() => guide.current?.close()} aria-label="Close guide">Close</button></div><ScannerGuide /></dialog>
-    <dialog ref={detail} className="detail-dialog" aria-label="Selected relic details"><div className="dialog-header"><button onClick={() => detail.current?.close()}>Back to collection</button><span className="demo-label">Synthetic demo</span></div>{details}</dialog>
+    <dialog ref={detail} className="detail-dialog" aria-label="Selected relic details"><div className="dialog-header"><button onClick={() => detail.current?.close()}>Back to collection</button><span className="demo-label">Demo</span></div>{details}</dialog>
   </div>;
 }

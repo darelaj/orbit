@@ -16,3 +16,5 @@
 .import-meta { color: var(--muted); font-size: 13px; }
 @media (max-width: 850px) { .more-filters > .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 500px) { .source-bar > * { flex: 1 1 0; align-self: stretch; justify-content: center; } .scanner-panel { flex-basis: 100%; } }
+.scanner-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.scanner-engine p { margin: 0; }

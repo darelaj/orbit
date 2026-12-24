@@ -80,7 +80,7 @@ export function LoadoutOrbit({ characterId, name, alt, caption, slots, onSelect,
   return <section className="loadout-orbit" aria-label={`${name} loadout`}>
     <div className="orbit-identity"><h2>{name}</h2><p>{caption}</p>{children}</div>
     <div className="orbit-stage">
-      <svg className="orbit-path" viewBox="0 0 640 280" aria-hidden="true"><ellipse cx="320" cy="140" rx="210" ry="136" /></svg>
+      <svg className="orbit-path" viewBox="0 0 640 280" aria-hidden="true"><ellipse cx="320" cy="140" rx="190" ry="136" /></svg>
       <div className="orbit-art"><CharacterArtwork id={characterId} alt={alt} /></div>
       <div className="orbit-slots" role="group" aria-label={`${name} equipment`}>{slots.map(({ slot, relic, selected }) =>
         <button key={slot} disabled={!relic} onClick={() => relic && onSelect(relic.id)} aria-label={relic ? `View ${slot} equipment` : `${slot}: empty slot`} aria-current={selected || undefined}>

@@ -138,10 +138,10 @@ main { padding: 28px 32px 48px; flex: 1; min-width: 0; }
 .orbit-art img { width: 100%; height: 100%; object-fit: contain; }
 .orbit-art .image-fallback { height: 78%; background: none; }
 .orbit-slots { position: absolute; inset: 0; }
-.orbit-slots button { --shift: 144px; position: absolute; top: 48px; display: flex; align-items: center; gap: 12px; width: 190px; min-height: 60px; padding: 0; border: 0; border-radius: 30px; background: none; translate: 0 -50%; text-align: left; }
+.orbit-slots button { --shift: 140px; position: absolute; top: 48px; display: flex; align-items: center; gap: 12px; width: 190px; min-height: 60px; padding: 0; border: 0; border-radius: 30px; background: none; translate: 0 -50%; text-align: left; }
 .orbit-slots button:nth-child(-n+3) { right: calc(50% + var(--shift) - 28px); flex-direction: row-reverse; text-align: right; }
 .orbit-slots button:nth-child(n+4) { left: calc(50% + var(--shift) - 28px); }
-.orbit-slots button:nth-child(3n+2) { --shift: 210px; top: 140px; }
+.orbit-slots button:nth-child(3n+2) { --shift: 190px; top: 140px; width: 170px; }
 .orbit-slots button:nth-child(3n) { top: 232px; }
 .orbit-slots button:hover:not(:disabled) .orbit-label strong { color: var(--accent); }
 .orbit-slots button:disabled { opacity: 1; }
@@ -153,7 +153,7 @@ main { padding: 28px 32px 48px; flex: 1; min-width: 0; }
 .orbit-label strong, .orbit-label small { display: block; }
 .orbit-label strong { font-weight: 600; }
 .orbit-label small { color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
-@container orbit (max-width: 860px) {
+@container orbit (max-width: 905px) {
   .orbit-identity { grid-column: 1 / -1; align-self: start; width: 52%; min-height: 176px; padding: 20px 0 16px 20px; }
   .orbit-identity h2 { font-size: 34px; }
   .orbit-stage { display: contents; }
@@ -287,7 +287,8 @@ dialog::backdrop { background: #0b0d18b3; }
   .page-heading { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; }
   .loadout-orbit { margin-bottom: 20px; }
   .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .filter-fields .search-field { grid-column: 1 / -1; }
+  .filter-fields .search-field { grid-column: auto; }
+  .filter-fields .reset-button:disabled { display: none; }
   .relic-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .card-substats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
   .detail-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }

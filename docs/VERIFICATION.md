@@ -6,7 +6,7 @@ This is a concise evidence index, not a fresh test run. Historical reports remai
 
 Quick search could hold a slot at one relic for an entire run because its indices were evenly spaced. A regression test failed before the coprime-step change and passes after it. 96 Vitest tests, 19 Node scanner tests, strict typecheck and the production build passed; the existing >500 kB chunk advisory remains (517.91 kB).
 
-Synthetic in-memory inventory in the browser: the UI audit covered all four views at 1440 light/dark and 1000/390 dark without overflow, contrast failures (minimum 5.44:1 light, 6.25:1 dark) or targets under 44px. Later layout edits were rechecked in light at 1000 and 390 for overflow, and at 390 for target height. The production bundle ran under the real CSP with a stub scanner: theme applied before render, no recorded violations or console errors.
+Synthetic in-memory inventory in the browser: the UI audit covered all four views at 1440 light/dark and 1000/390 dark without overflow, contrast failures (minimum 5.44:1 light, 6.25:1 dark) or targets under 44px. Later layout edits were rechecked in light at 1000 and 390 for overflow, and at 390 for target height. Orbit labels, including the longest main-stat names, stay inside the panel at every tested container width from 560 to 1100px. The production bundle ran under the real CSP with a stub scanner: theme applied before render, no recorded violations or console errors.
 
 Not covered: real inventory, native capture/UAC, other browsers, screen readers and owner visual approval.
 

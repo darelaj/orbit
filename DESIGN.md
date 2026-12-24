@@ -11,6 +11,7 @@ The owner asked for a better-looking interface that need not follow Figma rigidl
 - **Type:** Rajdhani for headings and main measurements, Inter with tabular figures for everything else, 12px minimum. IBM Plex Mono remains bundled but is no longer used.
 - **Shape:** panels 12px, relic icon tiles with one large corner, pill primary buttons. No left stripes, uppercase eyebrows or outlines on every panel.
 - **Composition:** Comparison pairs a build rail with a main column; Optimizer leads with its goal panel; the Speed timeline sits in the results rather than under Speed details.
+- **First screen:** the full first card row is visible at 1440x1000 (starts near 719px). At 390x844 the loadout and main filters fill the first screen and cards start near 870px; this replaces the older rule that a card must be visible there.
 - **Numbers:** display rounds to three decimals; Source & precision keeps exact values.
 
 ## Decisions from the owner

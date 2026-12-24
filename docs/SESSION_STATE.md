@@ -6,4 +6,4 @@ Current work: automatic scanner updates with rollback, game data 4.7, bundled ic
 
 Checks: 99 Vitest, 24 Node server tests, typecheck, production build and synthetic browser QA passed; details and gaps in VERIFICATION. No owned services remain.
 
-Next: owner runs a real scan from Click to Start; this is the first real use of the automatically installed engine (v0.21.0 at the time of writing). `public/assets/hsr/1308.png` (4.6 MB) is unused and can be removed if the owner agrees. Push/PR/merge only if requested, dependencies first. O-10 stays planning-only, last priority; leaderboard deferred.
+Next: owner runs a real scan from Click to Start; this is the first real use of the automatically installed engine (v0.21.0 at the time of writing). Push/PR/merge only if requested, dependencies first. O-10 stays planning-only, last priority; leaderboard deferred.

@@ -10,7 +10,6 @@ The bundled relic/demo files below remain served locally from public/assets/hsr.
 
 | Local file | Upstream path at the pinned commit | Use |
 | --- | --- | --- |
-| 1308.png | image/character_portrait/1308.png | Acheron, the explicitly labeled demo character |
 | 117_0.png | icon/relic/117_0.png | Pioneer's Heatproof Shell |
 | 117_1.png | icon/relic/117_1.png | Pioneer's Lacuna Compass |
 | 117_2.png | icon/relic/117_2.png | Pioneer's Sealed Lead Apron |
@@ -57,7 +56,7 @@ All three families use SIL Open Font License 1.1. Copyright/license files are pr
 
 `scripts/fetch-catalogue.mjs` reproducibly retrieves data at the same pinned StarRailRes commit above. `src/data/relic-main-affixes.json` retains its main-affix groups; `src/data/relic-catalogue.json` projects English item names and icon filenames keyed by set ID and slot. The 196 distinct icons from `icon/relic/` are bundled under `public/assets/hsr/relic/`. The existing upstream license and HoYoverse attribution apply. Relic catalogue artwork introduces no remote runtime requests; character portraits are handled separately below. Unknown set/slot records remain importable with an explicit artwork fallback.
 
-O-05 additionally bundles index_new/en/relic_sets.json at the same StarRailRes pin, using scripts/fetch-sets.mjs. Existing upstream license/attribution apply. That milestone reused Acheron's local portrait; the current character renderer uses ID-based remote portraits as documented below. The old bundled file remains a legacy asset.
+O-05 additionally bundles index_new/en/relic_sets.json at the same StarRailRes pin, using scripts/fetch-sets.mjs. Existing upstream license/attribution apply. That milestone reused Acheron's local portrait; the current character renderer uses ID-based remote portraits as documented below. The old bundled portrait was removed on 2026-12-24.
 
 ## Character icons
 

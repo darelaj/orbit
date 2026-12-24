@@ -6,10 +6,11 @@ import { join, resolve, sep } from 'node:path';
 import { ENGINE, installEngine, verifyEngineBytes, enginePath } from '../server/engine.mjs';
 import { Scanner, MAX_EXPORT_BYTES, RESULT_TTL, projectExport, launchNative } from '../server/scanner.mjs';
 import { createOrbitServer } from '../server/http.mjs';
+import { EngineUpdater, newer, readRelease } from '../server/updater.mjs';
 import { request } from 'node:http';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const record = { _uid: '1', set_id: '102', name: 'Musketeer of Wild Wheat', slot: 'Head', rarity: 5, level: 15, mainstat: 'HP', substats: [{ key: 'SPD', value: 2.032, count: 1, secret: 'drop' }], preview_substats: [{ key: 'ATK', value: 16.9 }], location: '', lock: true, discard: false };
 const fixture = { source: 'reliquary_archiver', version: 4, relics: [record], characters: [{ id: '1308', name: 'Acheron', skills: { secret: true } }], light_cones: [{ id: '23024', name: 'Synthetic', _uid: '2', location: '' }], metadata: { uid: 'private' }, gacha: { private: true }, materials: [{ private: true }] };
@@ -43,9 +44,10 @@ test('actual Node launcher executes a harmless PowerShell fixture with hidden st
   await mkdir(join(root, 'server'), { recursive: true });
   const marker = join(root, 'called.json');
   await writeFile(join(root, 'server', 'launch-scan.ps1'), `param([string]$Payload)\n[IO.File]::WriteAllText('${marker.replaceAll("'", "''")}', [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Payload)))\nexit 0\n`);
-  await launchNative(root, root);
+  await launchNative(root, root, ENGINE);
   const recorded = JSON.parse(await readFile(marker, 'utf8'));
   assert.equal(recorded.directory, root); assert.equal(recorded.engine, enginePath(root));
+  assert.equal(recorded.sha256, ENGINE.sha256); assert.equal(recorded.bytes, ENGINE.bytes);
 });
 test('Windows worker bootstrap writes failure status without elevation or a real engine', { skip: process.platform !== 'win32' }, async t => {
   const root = await workspace(t);
@@ -136,6 +138,85 @@ test('pin verifies size/digest, failed download never publishes an executable', 
   }), /checksum/);
   await assert.rejects(readFile(enginePath(root)), /ENOENT/);
   await assert.rejects(installEngine(root, async () => new Response(null, { status: 503 })), /download/);
+});
+const engineText = 'exit-after-capture no-update headless listening with a timeout finished initialization not supported yet';
+function release(version, content = engineText, change = {}) {
+  const bytes = Buffer.from(`${content} ${version}`);
+  const asset = { name: ENGINE.name, size: bytes.length, digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, browser_download_url: 'https://evil.test/engine.exe', ...change };
+  const urls = [];
+  return { urls, bytes, fetcher: async url => {
+    urls.push(url);
+    return url.startsWith('https://api.github.com/') ? new Response(JSON.stringify({ tag_name: `v${version}`, draft: false, prerelease: false, assets: [asset] })) : new Response(bytes);
+  } };
+}
+async function makeUpdater(t, source, root) {
+  root ??= await workspace(t);
+  const updater = new EngineUpdater(root, { fetcher: source.fetcher, enabled: true });
+  // Stands in for the engine that ships with Orbit, which these tests must not download.
+  await mkdir(join(enginePath(root), '..'), { recursive: true });
+  t.after(() => updater.close());
+  return updater;
+}
+// The real pinned digest cannot be met by synthetic bytes.
+async function useBaseline(updater) {
+  await writeFile(enginePath(updater.root), 'baseline');
+  updater.engine = { version: ENGINE.version, bytes: 8, sha256: createHash('sha256').update('baseline').digest('hex') };
+}
+test('an engine missing at startup becomes available after a check without a restart', async t => {
+  const content = Buffer.from('baseline');
+  const source = release('0.1.0'); const updater = await makeUpdater(t, source); await useBaseline(updater); await rm(enginePath(updater.root));
+  updater.fetcher = async url => url.startsWith('https://api') ? source.fetcher(url) : new Response(content);
+  const scanner = new Scanner(updater.root, { supported: true, updater }); await scanner.initialize(); t.after(() => scanner.close());
+  assert.equal((await scanner.status()).installed, false);
+  scanner.update(); await updater.operation;
+  assert.equal((await scanner.status()).installed, true); assert.equal(updater.status().state, 'current');
+});
+test('updater installs a newer verified release from the official URL and restores it after a restart', async t => {
+  assert.ok(newer('0.21.0', '0.20.9') && newer('1.0.0', '0.99.99') && !newer('0.9.0', '0.10.0') && !newer('0.20.0', '0.20.0'));
+  const source = release('9.1.0'); const updater = await makeUpdater(t, source);
+  await updater.check();
+  assert.equal(updater.status().state, 'updated'); assert.equal(updater.engine.version, '9.1.0'); assert.equal(updater.status().canRollBack, true);
+  assert.equal(source.urls[1], ENGINE.url.replace(`v${ENGINE.version}`, 'v9.1.0'));
+  assert.deepEqual(await readFile(enginePath(updater.root, updater.engine)), source.bytes);
+  const restarted = await makeUpdater(t, source, updater.root); await restarted.load();
+  assert.equal(restarted.engine.version, '9.1.0'); assert.equal(restarted.previous.version, ENGINE.version);
+  await restarted.check(); assert.equal(restarted.status().state, 'current');
+  await writeFile(enginePath(updater.root, updater.engine), 'tampered');
+  const tampered = await makeUpdater(t, source, updater.root); await tampered.load();
+  assert.equal(tampered.engine.version, ENGINE.version);
+});
+test('updater refuses older, unverifiable, altered or incompatible releases and keeps the working engine', async t => {
+  const cases = [
+    [release('0.1.0'), 'current'], [release('9.0.0', 'different program'), 'incompatible'],
+    [release('9.0.0', engineText, { digest: null }), 'incompatible'], [release('9.0.0', engineText, { name: 'renamed.exe' }), 'incompatible'],
+    [release('9.0.0', engineText, { size: 200 * 1024 * 1024 }), 'incompatible'], [release('9.0.0', engineText, { digest: `sha256:${'0'.repeat(64)}` }), 'failed'],
+    [release('../../9'), 'failed'], [{ fetcher: async () => { throw new Error('offline'); } }, 'failed'], [{ fetcher: async () => new Response(null, { status: 403 }) }, 'failed'],
+  ];
+  for (const [source, state] of cases) {
+    const updater = await makeUpdater(t, source); await useBaseline(updater); await updater.check();
+    assert.equal(updater.status().state, state); assert.equal(updater.engine.version, ENGINE.version);
+    assert.deepEqual((await readdir(join(updater.root, '.cache', 'scanner'))), [ENGINE.version]);
+  }
+  assert.throws(() => readRelease({ tag_name: 'v9.0.0', prerelease: true, assets: [] }), /Unrecognized/);
+});
+test('a new engine that breaks is rolled back once and never reinstalled; a completed scan proves it', async t => {
+  let mode = 'native_exit'; let used;
+  const launch = async (_, directory, engine) => { used = engine.version; if (mode === 'ok') await output(directory); else await writeFile(join(directory, 'status.json'), JSON.stringify({ state: 'incomplete', reason: mode })); };
+  const broken = await makeUpdater(t, release('9.0.0')); await useBaseline(broken);
+  await broken.check();
+  const scanner = await makeScanner(t, { launch, updater: broken });
+  mode = 'initialization_missing'; scanner.start(); await scanner.operation;
+  assert.equal(used, '9.0.0'); assert.equal(broken.engine.version, '9.0.0');
+  mode = 'native_exit'; scanner.start(); await scanner.operation;
+  assert.equal(broken.engine.version, ENGINE.version); assert.match((await scanner.status()).job.message, /went back to scanner/);
+  await broken.check(); assert.equal(broken.status().state, 'rejected'); assert.equal(broken.engine.version, ENGINE.version);
+  mode = 'ok'; scanner.start(); await scanner.operation; assert.equal(used, ENGINE.version);
+  await assert.rejects(scanner.rollBack(), /No earlier/);
+
+  const good = await makeUpdater(t, release('9.0.0')); await good.check();
+  const working = await makeScanner(t, { launch, updater: good });
+  working.start(); await working.operation; assert.equal(good.status().canRollBack, false);
+  mode = 'native_exit'; working.start(); await working.operation; assert.equal(good.engine.version, '9.0.0');
 });
 test('projection preserves fractional active/preview values and strips unrelated metadata at every level', () => {
   const result = JSON.parse(projectExport(JSON.stringify(fixture)));
@@ -284,6 +365,8 @@ test('real loopback HTTP rejects foreign origins/hosts, unauthenticated commands
   headers['X-Orbit-Session'] = token;
   assert.equal((await call('/api/scanner/status', { headers })).status, 200);
   assert.equal((await call('/api/scanner/scan', { method: 'POST', headers, body: '{"command":"bad"}' })).status, 400);
+  assert.equal((await call('/api/scanner/update', { method: 'POST' })).status, 403);
+  assert.equal((await call('/api/scanner/rollback', { method: 'POST', headers })).status, 409);
   const { id } = await (await call('/api/scanner/scan', { method: 'POST', headers })).json();
   await scanner.operation;
   const result = await call(`/api/scanner/scan/${id}/result`, { headers }); assert.equal(result.status, 200);
@@ -291,4 +374,9 @@ test('real loopback HTTP rejects foreign origins/hosts, unauthenticated commands
   assert.equal((await call(`/api/scanner/scan/${id}`, { method: 'DELETE', headers })).status, 200);
   assert.equal((await call(`/api/scanner/scan/${id}/result`, { headers })).status, 409);
   assert.equal((await call('/api/scanner/scan', { method: 'OPTIONS', headers })).status, 404);
+});
+test('every catalogued character has a bundled icon', async () => {
+  const { characters } = JSON.parse(await readFile(new URL('../src/data/character-art.json', import.meta.url), 'utf8'));
+  const icons = await readdir(new URL('../public/assets/hsr/character/', import.meta.url));
+  assert.deepEqual(icons.sort(), Object.keys(characters).map(id => `${id}.webp`).sort());
 });

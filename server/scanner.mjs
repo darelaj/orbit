@@ -2,20 +2,24 @@ import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, stat, unlink, rmdir, readdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
-import { ENGINE, enginePath, verifyEngine } from './engine.mjs';
+import { enginePath, verifyEngine } from './engine.mjs';
+import { EngineUpdater } from './updater.mjs';
 
 export const MAX_EXPORT_BYTES = 20 * 1024 * 1024;
 export const RESULT_TTL = 5 * 60 * 1000;
 const busyStates = new Set(['permission', 'starting', 'capturing', 'discarding']);
-const files = ['output.json', 'status.json', 'status.tmp', 'stdout.txt', 'stderr.txt', 'stdin.txt', 'crashlog.txt'];
+const files = ['output.json', 'status.json', 'status.tmp', 'stdout.txt', 'stderr.txt', 'stdin.txt', 'crashlog.txt', 'warps.sqlite3', 'warps.sqlite3-wal', 'warps.sqlite3-shm', 'warps.sqlite3-journal'];
+// Failures that point at the engine itself rather than at timing, permissions or the game version.
+const engineFaults = new Set(['native', 'native_exit', 'crash', 'exit_unknown', 'capture_setup', 'export_missing', 'export']);
+class ScanError extends Error { constructor(message, reason) { super(message); this.reason = reason; } }
 const messages = {
-  permission: 'Approve the Windows Administrator request to start the scanner.',
-  starting: 'Starting the scanner. Stay on the HSR Click to Start screen.',
-  capturing: 'Scanner is listening. Enter HSR now, within the 120-second capture window.',
-  discarding: 'Result discarded. Waiting for the native process to finish; close a pending Windows prompt or wait for the capture timeout.',
-  ready: 'Scan received. Review the inventory before replacing your saved collection.',
-  cancelled: 'Scan discarded. Your saved inventory has not changed.',
-  expired: 'Scan result expired after five minutes. Start another scan.',
+  permission: 'Approve the Windows prompt to start the scanner.',
+  starting: 'Starting the scanner. Stay on Click to Start.',
+  capturing: 'Listening. Enter the game now. You have 120 seconds.',
+  discarding: 'Discarded. Waiting for the scanner to finish, up to 120 seconds.',
+  ready: 'Scan received. Review it before replacing your inventory.',
+  cancelled: 'Scan discarded. Your saved inventory is unchanged.',
+  expired: 'This scan expired after five minutes. Scan again.',
 };
 function pick(value, keys) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid scanner record.');
@@ -45,8 +49,8 @@ export function projectExport(text) {
     ...(raw.light_cones === undefined ? {} : { light_cones: list(raw.light_cones).map(c => pick(c, ['id', 'name', '_uid', 'location', 'level', 'ascension', 'superimposition'])) }),
   });
 }
-export function launchNative(root, directory) {
-  const payload = Buffer.from(JSON.stringify({ engine: enginePath(root), directory })).toString('base64');
+export function launchNative(root, directory, engine) {
+  const payload = Buffer.from(JSON.stringify({ engine: enginePath(root, engine), bytes: engine.bytes, sha256: engine.sha256, directory })).toString('base64');
   const executable = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   // Legacy Windows PowerShell can exit without executing -File when started detached.
   const child = spawn(executable, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', join(root, 'server', 'launch-scan.ps1'), '-Payload', payload], { windowsHide: true, stdio: 'ignore', shell: false });
@@ -65,14 +69,16 @@ export function launchNative(root, directory) {
 }
 
 export class Scanner {
-  constructor(root, { launch = launchNative, verify = verifyEngine, supported = process.platform === 'win32' && process.arch === 'x64', now = Date.now } = {}) {
+  constructor(root, { launch = launchNative, verify = verifyEngine, supported = process.platform === 'win32' && process.arch === 'x64', now = Date.now, updater } = {}) {
     this.root = resolve(root); this.runs = join(this.root, '.cache', 'scanner', 'runs');
+    this.updater = updater ?? new EngineUpdater(this.root, { enabled: false });
     this.launch = launch; this.verify = verify; this.supported = supported; this.now = now;
     this.job = null; this.operation = null; this.closing = false; this.available = false;
   }
   async initialize() {
     if (this.supported) {
-      try { await this.verify(enginePath(this.root)); this.available = true; } catch { this.available = false; }
+      const { engine } = this.updater;
+      try { await this.verify(enginePath(this.root, engine), engine); this.available = true; } catch { this.available = false; }
     }
     await mkdir(this.runs, { recursive: true });
     for (const entry of await readdir(this.runs, { withFileTypes: true })) {
@@ -88,6 +94,7 @@ export class Scanner {
     await rmdir(directory).catch(error => { if (error.code !== 'ENOENT') throw error; });
   }
   async status() {
+    await this.refreshEngine();
     const job = this.job;
     if (job?.state === 'ready' && this.now() >= job.expiresAt) { job.result = null; job.state = 'expired'; }
     if (job && ['permission', 'starting', 'capturing'].includes(job.state) && job.directory) {
@@ -96,14 +103,14 @@ export class Scanner {
         if (['starting', 'capturing'].includes(raw.state) && this.job === job && busyStates.has(job.state) && !job.discard) job.state = raw.state;
       } catch { /* A not-yet-written state file leaves the previous stage visible. */ }
     }
-    return { supported: this.supported, installed: this.available, engineVersion: ENGINE.version, job: job ? { id: job.id, state: job.state, message: job.error ?? messages[job.state] } : null };
+    return { supported: this.supported, installed: this.available, engineVersion: this.updater.engine.version, update: this.updater.status(), job: job ? { id: job.id, state: job.state, message: job.error ?? messages[job.state] } : null };
   }
   start() {
     if (this.closing || busyStates.has(this.job?.state)) throw new Error('A scanner process is still finishing. Wait before starting another scan.');
     if (!this.supported) throw new Error('Integrated scanning requires Windows x64. Use JSON import on this platform.');
     if (!this.available) throw new Error('Scanner engine is not installed. Stop Orbit, run npm run scanner:setup, then npm start.');
     clearTimeout(this.expiryTimer);
-    const job = { id: randomUUID(), state: 'permission', discard: false, result: null };
+    const job = { id: randomUUID(), state: 'permission', discard: false, result: null, engine: this.updater.engine };
     this.job = job;
     this.operation = this.run(job);
     return { id: job.id };
@@ -111,34 +118,35 @@ export class Scanner {
   async run(job) {
     let stage = 'engine';
     try {
-      await this.verify(enginePath(this.root));
+      await this.verify(enginePath(this.root, job.engine), job.engine);
       stage = 'directory';
       job.directory = join(this.runs, job.id);
       await mkdir(job.directory, { recursive: false });
       stage = 'helper';
-      if (!job.discard) await this.launch(this.root, job.directory);
+      if (!job.discard) await this.launch(this.root, job.directory, job.engine);
       if (!job.discard) {
         const crashed = await stat(join(job.directory, 'crashlog.txt')).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; });
-        if (crashed) throw new Error('Scanner stopped unexpectedly. Return to Click to Start and retry, or use JSON import.');
+        if (crashed) throw new ScanError('Scanner stopped unexpectedly. Return to Click to Start and retry, or use JSON import.', 'crash');
         stage = 'status';
         const state = JSON.parse(await readFile(join(job.directory, 'status.json'), 'utf8'));
         if (state.state === 'failed') {
           const reasons = { privilege: 'Windows did not grant Administrator privileges to the reader.', engine: 'The scanner engine could not be verified. Stop Orbit, run npm run scanner:setup, then npm start.', native: 'Windows could not start the scanner engine. Check Windows Security protection history for a blocked application.', capture: 'The scanner process failed while running. Return to Click to Start and retry.' };
-          throw new Error(reasons[state.reason] ?? 'Windows scanner setup failed. Restart Orbit and retry.');
+          throw new ScanError(reasons[state.reason] ?? 'Windows scanner setup failed. Restart Orbit and retry.', state.reason);
         }
         if (state.state === 'incomplete' && typeof state.reason === 'string') {
-          const reasons = { exit_unknown: 'Windows did not return the reader exit code.', native_exit: 'The native reader exited with an error.', crash: 'The native reader crashed.', unsupported_version: 'The pinned reader does not support the detected game protocol. A reviewed engine update is needed.', capture_setup: 'Windows Packet Monitor could not initialize capture.', initialization_missing: 'The reader exited before reporting complete inventory initialization.', export_missing: 'The reader completed initialization but did not write its export.' };
-          if (Object.hasOwn(reasons, state.reason)) throw new Error(`${reasons[state.reason]} [reader:${state.reason}]`);
+          const reasons = { exit_unknown: 'Windows did not return the reader exit code.', native_exit: 'The native reader exited with an error.', crash: 'The native reader crashed.', unsupported_version: 'This scanner version does not support the current game version yet.', capture_setup: 'Windows Packet Monitor could not initialize capture.', initialization_missing: 'The reader exited before reporting complete inventory initialization.', export_missing: 'The reader completed initialization but did not write its export.' };
+          if (Object.hasOwn(reasons, state.reason)) throw new ScanError(`${reasons[state.reason]} [reader:${state.reason}]`, state.reason);
         }
         if (state.state !== 'complete') throw new Error(state.state === 'occupied' ? 'Another Orbit scan is active. Wait for it to finish.' : 'No complete inventory received. Return to Click to Start and retry. The game version may need a scanner update.');
         stage = 'output';
         if ((await stat(join(job.directory, 'output.json'))).size > MAX_EXPORT_BYTES) throw new Error('Scanner output exceeds the 20 MiB import limit.');
-        job.result = projectExport(await readFile(join(job.directory, 'output.json'), 'utf8'));
+        const text = await readFile(join(job.directory, 'output.json'), 'utf8');
+        try { job.result = projectExport(text); } catch (error) { throw new ScanError(error.message, 'export'); }
         job.expiresAt = this.now() + RESULT_TTL;
       }
     } catch (error) {
       if (!job.discard) {
-        if (!error.code) job.error = error.message;
+        if (!error.code) { job.error = error.message; await this.react(job, error.reason); }
         else {
           const code = /^[A-Z0-9_]+$/.test(error.code) ? error.code : 'IO';
           const hints = { engine: 'Scanner engine is missing or unreadable. Stop Orbit, run npm run scanner:setup, then npm start.', directory: 'Could not create the temporary scan folder. Check write access to the Orbit folder.', status: 'Windows helper returned without a readable scan status. Restart Orbit and retry.', output: 'Scanner finished without a readable export. Return to Click to Start and retry.', helper: 'Could not read the Windows helper result.' };
@@ -151,6 +159,7 @@ export class Scanner {
       if (job.directory) {
         try { await this.clean(job.directory); } catch { job.error = 'Could not remove temporary scan files. Stop Orbit and check .cache/scanner/runs before retrying.'; }
       }
+      if (job.result && !job.error) await this.updater.confirm(job.engine.version);
       job.state = job.error ? 'failed' : job.discard ? 'cancelled' : 'ready';
       if (job.state !== 'ready') job.result = null;
       else {
@@ -158,6 +167,29 @@ export class Scanner {
         this.expiryTimer.unref();
       }
     }
+  }
+  async react(job, reason) {
+    if (reason === 'unsupported_version' && this.updater.enabled) {
+      void this.updater.check();
+      job.error += ' Orbit is checking for a scanner update.';
+    } else if (engineFaults.has(reason) && await this.updater.rollBack(job.engine.version).catch(() => false)) {
+      job.error += ` Orbit went back to scanner ${this.updater.engine.version}. Try the scan again.`;
+    }
+  }
+  /** Runs in the background; progress is part of status(). */
+  update() {
+    if (!this.supported) throw new Error('Integrated scanning requires Windows x64. Use JSON import on this platform.');
+    void this.updater.check();
+  }
+  /** Notices an engine that arrived after startup. */
+  async refreshEngine() {
+    if (this.available || !this.supported || this.closing || this.updater.operation) return;
+    const { engine } = this.updater;
+    this.available = await this.verify(enginePath(this.root, engine), engine).then(() => true, () => false);
+  }
+  async rollBack() {
+    if (this.closing || busyStates.has(this.job?.state)) throw new Error('Wait for the current scan to finish first.');
+    if (!await this.updater.rollBack().catch(() => false)) throw new Error('No earlier working scanner version is available.');
   }
   cancel(id) {
     if (!this.job || this.job.id !== id) throw new Error('This scan is no longer active.');
@@ -172,6 +204,6 @@ export class Scanner {
   async close() {
     this.closing = true;
     if (this.job) this.cancel(this.job.id);
-    await this.operation;
+    await Promise.all([this.operation, this.updater.close()]);
   }
 }

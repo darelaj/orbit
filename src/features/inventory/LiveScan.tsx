@@ -45,10 +45,10 @@ export default function LiveScan({ disabled, onPreview }: { disabled: boolean; o
     <More title="Set up Reliquary once"><div className="grid gap-3">
       <ol className="grid list-decimal gap-1.5 pl-5">
         <li>Download <a className="font-medium text-link underline" href="https://github.com/IceDynamix/reliquary-archiver/releases" target="_blank" rel="noreferrer">Reliquary Archiver</a> and open it.</li>
-        <li>In its settings, turn on <strong>Start with Windows</strong> and <strong>Close to tray</strong>, so it is ready before you play.</li>
+        <li>In its settings, turn on <strong>Start with Windows</strong> and <strong>Close to tray</strong>, so it is ready before you play. Without Npcap, also turn on <strong>Start as administrator</strong> and approve the Windows prompt each time.</li>
         <li>Already in the game? Log out and log in once. After that, no more logging out while Reliquary stays open.</li>
       </ol>
-      <p className="text-sm text-muted">Reliquary needs Npcap or Administrator rights. While it is open, it shares your inventory without a password, so other programs, websites and devices on your network may be able to read it.</p>
+      <p className="text-sm text-muted">While Reliquary is open, it shares your inventory without a password, so other programs, websites and devices on your network may be able to read it.</p>
     </div></More>
   </section>;
 }

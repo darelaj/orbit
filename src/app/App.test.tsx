@@ -111,9 +111,9 @@ test('leaving the demo removes equipment and both entry actions restore it', asy
 });
 
 test('failed artwork retains a named fallback', () => {
-  render(<GameImage file="missing.png" alt="Acheron artwork" character />);
+  render(<GameImage file="missing.png" alt="Acheron artwork" />);
   fireEvent.error(screen.getByRole('img', { name: 'Acheron artwork' }));
-  expect(screen.getByRole('img', { name: 'Acheron artwork' }).textContent).toBe('Artwork unavailable');
+  expect(screen.getByRole('img', { name: 'Acheron artwork' }).textContent).toBe('Image unavailable');
   render(<GameImage file="missing-icon.png" alt="" />);
   fireEvent.error(screen.getByAltText(''));
   expect(screen.getAllByRole('img')).toHaveLength(1);

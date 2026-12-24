@@ -11,7 +11,7 @@ export function initialTheme(): Theme {
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#161826' : '#e4e6ee');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#150d26' : '#f2f0fa');
 }
 
 export function persistTheme(theme: Theme): boolean {

@@ -15,7 +15,7 @@ function setup(){vi.mocked(loadComparisons).mockResolvedValue([]);vi.mocked(save
 test('character-first review shows actual equipment, collapsed corrections and per-character goals',async()=>{
   const user=setup();const inventory=fixture();const view=render(<ComparisonWorkspace inventory={inventory}/>);
   await load(user);
-  expect(screen.getByRole('heading',{name:'Current build · 6/6 slots'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Current build, 6/6 slots'})).toBeTruthy();
   expect(screen.getByRole('img',{name:'Acheron artwork for the selected profile'})).toBeTruthy();
   expect(screen.getByText('Base stats').closest('details')!.open).toBe(false);
   view.rerender(<ComparisonWorkspace inventory={inventory} optimizerVisible/>);
@@ -30,7 +30,7 @@ test('character-first review shows actual equipment, collapsed corrections and p
   expect(screen.getByLabelText('Goal')).toHaveProperty('value','targets');
   expect(screen.getByLabelText('Minimum SPD')).toHaveProperty('value','134');
   view.rerender(<ComparisonWorkspace inventory={{...inventory,importedAt:'new-import'}}/>);
-  expect(screen.getByRole('heading',{name:'Reference build · 6/6 slots'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Reference build, 6/6 slots'})).toBeTruthy();
 });
 
 test('edited drafts offer save/discard/cancel, failed save blocks character switch',async()=>{
@@ -60,7 +60,7 @@ test('unsupported forms recover through explicit manual profile without invented
   await load(user,'8007');
   expect(await screen.findByRole('alert')).toHaveProperty('textContent','Level, ascension or Trace data is missing for this character. Scan again or enter the stats manually.');
   await user.click(screen.getByRole('button',{name:'Enter stats manually'}));
-  expect(screen.getByRole('heading',{name:'Current build · 0/6 slots'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Current build, 0/6 slots'})).toBeTruthy();
   expect(screen.getByRole('button',{name:'Find upgrades'})).toHaveProperty('disabled',true);
   await user.click(screen.getByText('Base stats'));
   await user.clear(screen.getByLabelText('Character/profile name'));await user.type(screen.getByLabelText('Character/profile name'),'Custom nickname');

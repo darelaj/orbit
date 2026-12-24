@@ -4,7 +4,6 @@ import { CharacterArtwork } from '../../src/app/CharacterArtwork';
 import { characterArtwork } from '../../src/domain/character-art';
 import data from '../../src/data/character-art.json';
 import '../../src/app/styles.css';
-import '../../src/app/fonts.css';
 
 function Preview() {
   const [id, setId] = useState('1308');

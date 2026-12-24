@@ -27,6 +27,8 @@ In O-03b, all seven game PNGs were compared with the owner-supplied Figma image 
 
 ### Figma SVGs
 
+Not used since 2026-12-24: the interface draws its own icons in `src/app/ui.tsx`. The files remain for provenance.
+
 The owner supplied [the Orbit Figma design](https://www.figma.com/design/pVMHEP3S3rp9vMRIlfoeUp/Untitled?node-id=2-2698). SVGs were exported from the high-fidelity desktop dark/light contexts (2:2698 and 2:3063), downloaded as instructed by the connector, and preserved verbatim under public/assets/figma. No temporary Figma URL is referenced at runtime. The export payload did not include a separate icon license; no upstream authorship/license is invented here.
 
 | Files | Role and root geometry |
@@ -37,9 +39,9 @@ The owner supplied [the Orbit Figma design](https://www.figma.com/design/pVMHEP3
 | dark-imgLockOpen.svg, light-imgLockOpen.svg | Unlocked card/detail state, 13x13 |
 | dark-imgLockKeyhole1.svg, light-imgLockKeyhole1.svg | Locked inspector state, 16x16 |
 
-FigmaIcon in Equipment.tsx chooses the supplied theme variant through CSS and retains each SVG's original dimensions. No icon package, redrawn SVG path, filter-based recoloring, or externally hosted image is used.
-
 ### Local fonts
+
+The interface uses Bricolage Grotesque since 2026-12-24: `bricolage-grotesque-latin-variable.woff2`, the Latin variable subset (400 to 800) from https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9H6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiawA1Xp.woff2. It uses the SIL Open Font License 1.1 (The Bricolage Grotesque Project Authors), kept as `bricolagegrotesque-OFL.txt`. The three earlier families below are no longer loaded.
 
 The Figma font families are bundled as original Latin-subset WOFF2 files. They were obtained through the Google Fonts CSS API on 2026-11-06; the versioned download URLs below are provenance, not runtime dependencies.
 

@@ -4,7 +4,7 @@ Implemented behavior and invariants, consolidated 2026-11-07. Current code is au
 
 ## Architecture
 
-Orbit uses React, strict TypeScript and Vite. It requires no server rendering, database server, cloud service or user accounts. React owns inputs and interactions; pure domain modules own validation, normalization, calculations, search and AV simulation. Expensive optimization runs in a module Web Worker. Derive outputs from inputs rather than mirroring them into effect-driven state. Keep source data, profile assumptions, computed values and formatting separate. Do not add dependencies or speculative shared abstractions without a concrete need.
+Orbit uses React, strict TypeScript and Vite. Styling is Tailwind 4 through `@tailwindcss/vite`, compiled at build time. It requires no server rendering, database server, cloud service or user accounts. React owns inputs and interactions; pure domain modules own validation, normalization, calculations, search and AV simulation. Expensive optimization runs in a module Web Worker. Derive outputs from inputs rather than mirroring them into effect-driven state. Keep source data, profile assumptions, computed values and formatting separate. Do not add dependencies or speculative shared abstractions without a concrete need.
 
 | Location | Responsibility |
 | --- | --- |

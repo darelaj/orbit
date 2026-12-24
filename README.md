@@ -187,9 +187,9 @@ orbit/
 │       ├── Equipment.tsx     Relic cards, detail, image fallback
 │       ├── Workspace.tsx     Character equipment, filters, scanner guide
 │       ├── demo.ts           Explicitly synthetic item fixtures and slot types
-│       ├── fonts.css         Local Figma font families and weights
+│       ├── ui.tsx            Shared Tailwind controls and icons
 │       ├── theme.ts          Theme selection and preference persistence
-│       ├── styles.css        Shared styles and light/dark theme tokens
+│       ├── styles.css        Tailwind import, font, light/dark theme tokens
 │       └── App.test.tsx      Theme, filtering, selection, empty and image-error flows
 ├── src/domain/               Inventory, comparison, optimizer and speed math
 ├── src/features/             Inventory/scanner, comparison, optimizer, speed UI

@@ -2,6 +2,14 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Showcase redesign with Tailwind, 2026-12-24
+
+99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. Assertions changed only for new punctuation, one new wrapper element and the relic image fallback text; no test was removed. `src/domain`, `src/storage`, `src/workers` and `server` are unchanged. CSS is 29.5 kB (7.1 kB gzip); the initial script is about 310 kB.
+
+The production build ran under the real CSP with a synthetic 99-character scan. The UI audit covered all four views at 360, 390, 800 and 1440px in both themes, with panels closed and open, plus the relic dialog, scan panel, import notice and demo: no overflow, no targets under 44px, no contrast failures once color transitions had settled.
+
+Not covered: real inventory, native capture, other browsers, screen readers, and an online check of every character's splash art inside the banner.
+
 ## Scanner updates, character images and clearer flows, 2026-12-24
 
 99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. New cases cover update selection, digest/size/marker/name rejection, restart and tampering, rollback, an explicit retry, a missing engine, removal of unexpected reader files, authenticated update routes, 98 automatic profiles (fixed totals for Seele and Firefly, derived from the same source data rather than read from the game), the earlier data pin and all 99 icon files. The initial script fell from 517.91 kB to about 298 kB; the build tools (about 542 kB, mostly character data) load on first use.

@@ -101,7 +101,7 @@ test('owned baseline → hard targets → legal candidate → saved build → co
   expect(request.input.profile.base.SPD).toBe(101);
   expect(request.input.relics.some(r=>r.id==='borrowed')).toBe(false);
   await act(async()=>AcceptanceWorker.instances.at(-1)!.complete());
-  expect(screen.getByRole('heading',{name:'Build 1 · CRIT DMG % 210.000'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Build 1: CRIT DMG % 210.000'})).toBeTruthy();
   await user.click(screen.getByRole('button',{name:'Compare build'}));
   expect(screen.getByRole('row',{name:'SPD 101.000 134.000 +33.000'})).toBeTruthy();
   expect(screen.getByRole('row',{name:'CRIT DMG % 50.000 210.000 +160.000'})).toBeTruthy();

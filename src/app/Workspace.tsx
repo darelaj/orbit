@@ -1,5 +1,6 @@
 import { demoRelics, slots, slotNames, type DemoRelic, type Slot } from './demo';
-import { FigmaIcon, LoadoutOrbit, type RelicView } from './Equipment';
+import { CharacterLoadout, type RelicView } from './Equipment';
+import { Button, Field, Icon, Input, Select } from './ui';
 
 export type LockFilter = 'all' | 'locked' | 'unlocked';
 export type SortOrder = 'equipped' | 'slot' | 'slot-reverse';
@@ -9,12 +10,14 @@ export function demoView(relic: DemoRelic): RelicView {
 }
 
 export function CharacterEquipment({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
-  return <LoadoutOrbit characterId="1308" name="Acheron" alt="Acheron artwork for the demo equipment" caption="Demo loadout, 6 relics equipped" onSelect={onSelect}
+  return <CharacterLoadout characterId="1308" name="Acheron" alt="Acheron artwork for the demo equipment" caption="Demo loadout, 6 relics equipped" onSelect={onSelect}
     slots={slots.map(slot => {
       const relic = demoView(demoRelics.find(item => item.slot === slot && item.equipped)!);
       return { slot: slotNames[slot], relic, selected: relic.id === selectedId };
     })} />;
 }
+
+export const filterGrid = 'mb-5 grid grid-cols-2 items-end gap-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr_auto]';
 
 type FiltersProps = {
   query: string; onQuery: (value: string) => void;
@@ -25,22 +28,23 @@ type FiltersProps = {
 };
 
 export function InventoryFilters(props: FiltersProps) {
-  return <div className="filter-fields">
-    <label className="search-field"><span>Search relics</span><span className="search-control"><FigmaIcon name="search" /><input type="search" placeholder="Name, set, or main stat" value={props.query} onChange={event => props.onQuery(event.target.value)} /></span></label>
-    <label className="slot-field"><span>Slot</span><select value={props.slot} onChange={event => props.onSlot(event.target.value as Slot | 'all')}><option value="all">All slots</option>{slots.map(slot => <option key={slot} value={slot}>{slotNames[slot]}</option>)}</select></label>
-    <label className="lock-field"><span>Lock status</span><select value={props.lockFilter} onChange={event => props.onLock(event.target.value as LockFilter)}><option value="all">All statuses</option><option value="locked">Locked</option><option value="unlocked">Unlocked</option></select></label>
-    <label className="sort-field"><span>Sort by</span><select value={props.sortOrder} onChange={event => props.onSort(event.target.value as SortOrder)}><option value="equipped">Equipped first</option><option value="slot">Slot: Head to Rope</option><option value="slot-reverse">Slot: Rope to Head</option></select></label>
-    <button className="reset-button" onClick={props.onReset} disabled={!props.hasFilters}>Reset filters</button>
+  return <div className={filterGrid}>
+    <Field className="col-span-full lg:col-auto"><span>Search relics</span><span className="relative flex items-center"><Icon name="search" className="absolute left-4 size-4.5" /><Input className="pl-11!" type="search" placeholder="Name, set, or main stat" value={props.query} onChange={event => props.onQuery(event.target.value)} /></span></Field>
+    <Field><span>Slot</span><Select value={props.slot} onChange={event => props.onSlot(event.target.value as Slot | 'all')}><option value="all">All slots</option>{slots.map(slot => <option key={slot} value={slot}>{slotNames[slot]}</option>)}</Select></Field>
+    <Field><span>Lock status</span><Select value={props.lockFilter} onChange={event => props.onLock(event.target.value as LockFilter)}><option value="all">All statuses</option><option value="locked">Locked</option><option value="unlocked">Unlocked</option></Select></Field>
+    <Field><span>Sort by</span><Select value={props.sortOrder} onChange={event => props.onSort(event.target.value as SortOrder)}><option value="equipped">Equipped first</option><option value="slot">Slot: Head to Rope</option><option value="slot-reverse">Slot: Rope to Head</option></Select></Field>
+    <Button onClick={props.onReset} disabled={!props.hasFilters}>Reset filters</Button>
   </div>;
 }
 
 export function ScannerGuide() {
-  return <div className="scanner-guide">
-    <h2>Read your full inventory</h2>
-    <ol><li>Start Orbit with <code>npm.cmd start</code>.</li><li>Open HSR and stay on Click to Start.</li><li>In Inventory, open the scan panel at the top and choose Scan inventory.</li><li>Approve the Windows prompt, then enter the game.</li></ol>
+  const card = 'grid gap-1 rounded-2xl bg-soft p-4 no-underline hover:bg-line';
+  return <div className="grid gap-3 text-muted">
+    <h2 className="text-2xl font-bold text-ink">Read your full inventory</h2>
+    <ol className="grid list-decimal gap-1.5 pl-5"><li>Start Orbit with <code>npm.cmd start</code>.</li><li>Open HSR and stay on Click to Start.</li><li>In Inventory, open the scan panel at the top and choose Scan inventory.</li><li>Approve the Windows prompt, then enter the game.</li></ol>
     <p>Orbit installs the scanner and keeps it up to date. Already have an export? Import the JSON file from either scanner below. A UID alone only shows a public showcase, not your full inventory.</p>
-    <div className="scanner-links"><a href="https://github.com/IceDynamix/reliquary-archiver" target="_blank" rel="noreferrer"><strong>Reliquary Archiver</strong><span>Reads game traffic, exact decimals</span></a><a href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer"><strong>Kel-Z HSR Scanner</strong><span>Reads the screen</span></a></div>
-    <p className="guide-limitation">Your inventory stays in this browser. Download a backup before you clear browser data.</p>
-    <p className="fineprint">Kel-Z reads the screen, so its exports lack hidden SPD decimals. Reliquary exports keep them.</p>
+    <div className="grid gap-3 sm:grid-cols-2"><a className={card} href="https://github.com/IceDynamix/reliquary-archiver" target="_blank" rel="noreferrer"><strong className="text-ink">Reliquary Archiver</strong><span className="text-sm">Reads game traffic, exact decimals</span></a><a className={card} href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer"><strong className="text-ink">Kel-Z HSR Scanner</strong><span className="text-sm">Reads the screen</span></a></div>
+    <p>Your inventory stays in this browser. Download a backup before you clear browser data.</p>
+    <p className="text-sm">Kel-Z reads the screen, so its exports lack hidden SPD decimals. Reliquary exports keep them.</p>
   </div>;
 }

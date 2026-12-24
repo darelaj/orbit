@@ -4,15 +4,18 @@ Status: O-03b implements the owner's Figma reference with the approved review re
 
 ## Current direction, 2026-12-24
 
-The owner asked for a better-looking interface that need not follow Figma rigidly. This section supersedes the Figma palette, type roles, radii, banner and timeline placement below; interaction, wording, precision and accessibility contracts still apply.
+The owner rejected the indigo/brass orbit layout, chose this "showcase" direction from three mockups, and asked for Tailwind instead of handwritten CSS. This section supersedes the Figma palette, type roles, radii, icons and page composition below; interaction, wording, precision and accessibility contracts still apply.
 
-- **Signature:** six relics orbit the selected character, as on the HSR relic screen (`LoadoutOrbit`). Narrow containers drop the ellipse and line the six slots up below the character. Everything around it stays quiet.
-- **Palette:** indigo ink page/panel `#161826`/`#1f2235` with brass `#e2be7c`; light cool gray `#e4e6ee`/`#f8f8fb` with dark brass `#765211`. Tokens live in `styles.css`. Rarity gradients appear only behind relic icons.
-- **Type:** Rajdhani for headings and main measurements, Inter with tabular figures for everything else, 12px minimum. IBM Plex Mono remains bundled but is no longer used.
-- **Shape:** panels 12px, relic icon tiles with one large corner, pill primary buttons. No left stripes, uppercase eyebrows or outlines on every panel.
-- **Composition:** Comparison pairs a build rail with a main column; Optimizer leads with its goal panel; the Speed timeline sits in the results rather than under Speed details.
-- **First screen:** the full first card row is visible at 1440x1000 (starts near 719px). At 390x844 the loadout and main filters fill the first screen and cards start near 870px; this replaces the older rule that a card must be visible there.
-- **Characters:** round bundled icons mark characters wherever they are named: a scrolling icon picker in the build rail, relic card owners, borrowed relics and team members. The name always sits beside the icon.
+- **Signature:** a full-width violet banner with the character's name at up to 92px and their splash art, then six large relic cards. Fewer relics fit on screen, on purpose.
+- **Palette:** violet `#5b2be0` and yellow `#ffd84a` are the same in both themes. Yellow means selected, changed, waiting for a decision, or the main action on violet. Pages are lavender `#f2f0fa` or plum `#150d26`; cards are white or `#221738`. Flat rarity colors sit only behind relic art.
+- **Type:** Bricolage Grotesque for everything, 400 to 800, tabular figures in tables, 12px minimum.
+- **Shape:** banners 32px, panels 28px, cards 24px, inputs 16px, buttons and tabs as pills. No shadows, gradients, side stripes or uppercase labels.
+- **Banner numbers:** Inventory adds up SPD, CRIT and ATK % from equipped relics only and says so. It never shows full character stats, which need a loaded profile.
+- **Portrait row:** one scrolling row picks a character in Inventory and the build pages.
+- **Secondary panels:** scan, setup, base stats and saved builds are pills in a row; an opened one becomes a full-width panel below.
+- **Comparison:** both builds line up slot by slot; changed slots turn yellow. **Optimizer:** goal panel beside ranked results. **Speed:** timeline, then results, then four member cards.
+- **Details:** equipped relics open in a dialog. The side panel belongs to the collection and is replaced by the dialog below 1100px.
+- **Code:** utilities live in the markup. `src/app/ui.tsx` holds shared controls, `src/app/styles.css` only the font, tokens and a small base layer.
 - **Wording:** short, plain sentences that say what happens next. Say Orbit's data, base stats and builds rather than catalogue, profile and snapshot.
 - **Numbers:** display rounds to three decimals; Source & precision keeps exact values.
 

@@ -53,7 +53,7 @@ test('a closed scan panel makes no scanner request; preview/cancel/failing-save 
   await screen.findByText(/1 relic from Reliquary/);
   // The saved relics are prior and prior-2, the scan holds one other relic.
   expect(screen.getByText(/1 new, 2 gone/)).toBeTruthy();
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Replace inventory' }).parentElement);
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Replace inventory' }).closest('[tabindex="-1"]'));
   expect(saveInventory).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Cancel import' }));
   expect(screen.getByText('2 of 2 imported relics')).toBeTruthy();

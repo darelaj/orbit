@@ -4,9 +4,9 @@ This is a concise evidence index, not a fresh test run. Historical reports remai
 
 ## Showcase redesign with Tailwind, 2026-12-24
 
-99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. Assertions changed only for new punctuation, one new wrapper element and the relic image fallback text; no test was removed. `src/domain`, `src/storage`, `src/workers` and `server` are unchanged. CSS is 29.5 kB (7.1 kB gzip); the initial script is about 310 kB.
+100 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. The new test covers banner totals and their Partial label. Assertions changed only for new punctuation, one new wrapper element and the relic image fallback text; no test was removed. `src/domain`, `src/storage`, `src/workers` and `server` are unchanged. CSS is 35.6 kB (7.6 kB gzip); the initial script is about 310 kB.
 
-The production build ran under the real CSP with a synthetic 99-character scan. The UI audit covered all four views at 360, 390, 800 and 1440px in both themes, with panels closed and open, plus the relic dialog, scan panel, import notice and demo: no overflow, no targets under 44px, no contrast failures once color transitions had settled.
+The production build ran under the real CSP with a synthetic 99-character scan. The UI audit covered all four views at 360, 390, 800 and 1440px in both themes, with panels closed and open, plus the relic dialog, scan panel, import notice and demo: no overflow, no targets under 44px, no contrast failures once color transitions had settled. That audit cannot measure text over artwork, so banner text was checked by eye at 390, 660, 800, 1024, 1290 and 1440px; artwork stays clear of it. Switching from a loaded Acheron to Seele was checked at 1024 and 390px.
 
 Not covered: real inventory, native capture, other browsers, screen readers, and an online check of every character's splash art inside the banner.
 

@@ -10,7 +10,7 @@ function Portrait({ src, icon, alt }: { src: string; icon: string; alt: string }
   if (failures > 1) return <Unavailable alt={alt} />;
   // Offline or blocked: the local icon still shows who this is.
   if (failures === 1) return <img key="icon" className={smallTile} src={icon} alt={alt} width={128} height={128} onError={() => setFailures(2)} />;
-  return <img className="size-full object-contain" src={src} alt={alt} width={2048} height={2048} fetchPriority="high" decoding="async" referrerPolicy="no-referrer" crossOrigin="anonymous" onError={() => setFailures(1)} />;
+  return <img className="absolute -top-3 left-1/2 size-96 max-w-none -translate-x-1/2 object-contain sm:-top-6 sm:size-auto sm:w-full xl:-top-30" src={src} alt={alt} width={2048} height={2048} fetchPriority="high" decoding="async" referrerPolicy="no-referrer" crossOrigin="anonymous" onError={() => setFailures(1)} />;
 }
 export function CharacterArtwork({ id, alt }: { id: string; alt?: string }) {
   const artwork = characterArtwork(id);
@@ -27,10 +27,10 @@ export function CharacterIcon({ id, name, size = 'sm' }: { id: string | undefine
 
 /** Wide violet banner: who this is, a few facts, and the main action. */
 export function CharacterHero({ id, name, alt, caption, children, compact = false }: { id?: string; name: string; alt?: string; caption: ReactNode; children?: ReactNode; compact?: boolean }) {
-  return <section className={`relative flex overflow-hidden rounded-[32px] bg-brand text-on-brand [--focus:#fff] ${compact ? 'min-h-56' : 'min-h-80 lg:min-h-98'}`}>
-    {id && <div className="pointer-events-none absolute -top-6 -right-24 grid size-88 place-items-center opacity-35 sm:right-0 sm:size-120 sm:opacity-100 md:-top-14 lg:-top-30 lg:right-5 lg:size-180"><CharacterArtwork id={id} alt={alt} /></div>}
-    <div className="relative flex w-full flex-col items-start justify-center gap-6 p-6 sm:w-3/5 sm:p-10 lg:w-[56%]">
-      <div><h2 className={`leading-[.92] font-extrabold tracking-tight text-balance ${name.length > 14 ? 'text-[clamp(38px,5vw,64px)]' : 'text-[clamp(48px,7vw,92px)]'}`}>{name}</h2><div className="mt-3 text-lg text-brand-muted">{caption}</div></div>
+  return <section className={`relative flex flex-col overflow-hidden sm:flex-row rounded-[32px] bg-brand text-on-brand [--focus:#fff] ${compact ? 'min-h-56' : 'min-h-80 lg:min-h-98'}`}>
+    {id && <div className="pointer-events-none relative grid h-44 flex-none place-items-center mask-b-from-60% sm:absolute sm:inset-y-0 sm:right-0 sm:h-auto sm:w-1/2 sm:mask-none sm:mask-l-from-70% sm:mask-l-to-100% xl:right-5 xl:w-180 xl:mask-l-from-65% xl:mask-l-to-95%"><CharacterArtwork id={id} alt={alt} /></div>}
+    <div className={`relative flex w-full flex-col items-start justify-center p-6 sm:w-1/2 xl:w-[56%] ${compact ? 'gap-4 sm:p-8' : 'gap-6 sm:p-10'} ${id ? 'max-sm:pt-2' : ''}`}>
+      <div><h2 className={`leading-[.92] font-extrabold tracking-tight text-balance ${compact || name.length > 14 ? 'text-[clamp(34px,5vw,64px)]' : 'text-[clamp(48px,7vw,92px)]'}`}>{name}</h2><div className="mt-3 text-lg text-brand-muted">{caption}</div></div>
       {children}
     </div>
   </section>;

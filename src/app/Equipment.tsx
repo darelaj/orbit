@@ -69,6 +69,8 @@ function relicTotals(relics: RelicView[]) {
   });
 }
 
+const unknownMain = (relic: RelicView) => !/\d/.test(relic.main[1]);
+
 export type LoadoutSlot = { slot: string; relic: RelicView | undefined; selected: boolean };
 
 /** Banner, then six large cards: one for each slot this character wears. */
@@ -77,7 +79,7 @@ export function CharacterLoadout({ characterId, name, alt, caption, slots, onSel
 }) {
   return <section aria-label={`${name} loadout`}>
     <CharacterHero id={characterId} name={name} alt={alt} caption={caption}>
-      <div><p className="mb-2 text-sm text-brand-muted">From relic stats alone</p><dl className="flex flex-wrap gap-x-8 gap-y-3">{relicTotals(slots.flatMap(s => s.relic ?? [])).map(([stat, value]) => <div key={stat} className="flex flex-col-reverse"><dt className="text-sm text-brand-muted">{stat}</dt><dd className="text-3xl leading-none font-bold tabular-nums lg:text-4xl">{value}</dd></div>)}</dl></div>
+      <div><p className="mb-2 text-sm text-brand-muted">From relic stats alone{slots.some(s => s.relic && unknownMain(s.relic)) ? '. Partial: Orbit does not know every main stat here.' : ''}</p><dl className="flex flex-wrap gap-x-8 gap-y-3">{relicTotals(slots.flatMap(s => s.relic ?? [])).map(([stat, value]) => <div key={stat} className="flex flex-col-reverse"><dt className="text-sm text-brand-muted">{stat}</dt><dd className="text-3xl leading-none font-bold tabular-nums lg:text-4xl">{value}</dd></div>)}</dl></div>
       {action}
     </CharacterHero>
     {people}

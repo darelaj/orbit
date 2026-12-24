@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { GameImage } from './Equipment';
+import { CharacterLoadout, GameImage } from './Equipment';
 
 afterEach(() => { cleanup(); localStorage.clear(); history.replaceState(null, '', '/'); });
 
@@ -117,4 +117,14 @@ test('failed artwork retains a named fallback', () => {
   render(<GameImage file="missing-icon.png" alt="" />);
   fireEvent.error(screen.getByAltText(''));
   expect(screen.getAllByRole('img')).toHaveLength(1);
+});
+
+test('banner totals add main stats and substats, and say when a main stat is unknown', () => {
+  const relic = { id: '1', slot: 'Feet', name: 'Boots', set: 'Set', image: null, rarity: 5, level: 15, main: ['SPD', '25.03'] as [string, string], substats: [['ATK', '20'], ['ATK', '4.3%']] as [string, string][], owner: '', locked: false };
+  const banner = (value: string) => <CharacterLoadout characterId="none" name="Test" alt="Test" caption="" onSelect={() => {}} slots={[{ slot: 'Feet', selected: false, relic: { ...relic, main: ['SPD', value] } }]} />;
+  const view = render(banner('25.03'));
+  expect(screen.getByText('+25.0')).toBeTruthy(); expect(screen.getByText('+4.3%')).toBeTruthy();
+  expect(screen.queryByText(/Partial/)).toBeNull();
+  view.rerender(banner('Catalogue value unavailable'));
+  expect(screen.getByText(/Partial/)).toBeTruthy();
 });

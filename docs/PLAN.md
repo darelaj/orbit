@@ -139,6 +139,15 @@ Select tests using [TECHNICAL's verification policy](TECHNICAL.md#verification-p
 
 Keep the current branch/dependencies, actual checks and next action in SESSION_STATE. Preserve the Git/data boundaries in AGENTS; O-10 and unrelated deferred work stay untouched.
 
+## Speed tuning proposals (not approved)
+
+From the 2026-12-24 research; links in SOURCES. The current AV, buff, advance and threshold formulas agree with the sources. Ranked by value for effort:
+
+1. **Game mode choice.** The fixed 150/100 cycles fit Memory of Chaos within one wave. Anomaly Arbitration starts with 300 AV and Apocalyptic Shadow has 2,000 AV per node with no cycles, so results for those modes are mislabeled today. Pure Fiction needs its first-cycle length confirmed in game first.
+2. **Target SPD that counts the opening advance:** `10000 * (actions - advance) / AV window`. Two actions within 150 AV need 133.33 SPD, or 106.67 with a 40% advance (Vonwacq itself still requires 120).
+3. **Suggested opening advances** from pinned data, confirmed by the user: Vonwacq 40% at 120 SPD, God's Moment of Joy 40% at 40% Elation, Rise and Sing 30 to 40%, and Traces such as Robin 25%, Jade 50% and Dan Heng Permansor Terrae 40%.
+4. **Battle effects during the fight:** SPD buffs that expire and advances such as Bronya, Sparkle, Eagle and Dance! Dance! Dance!. This needs a turn-by-turn simulator and is a separate project.
+
 ## Separate leaderboard project (deferred)
 
 Owner decision, 2026-11-07: an Akasha/Seeleland-style HSR leaderboard is a separate project from the current Orbit app and O-11. This section records the boundary only; no new repository, service, database or implementation is authorized. O-11 assesses personal builds against targets and the user's inventory, not a community percentile.
@@ -160,6 +169,18 @@ This track does not block or expand O-11. Stabilize and obtain owner acceptance 
 ## O-10 hosted website and Windows Companion
 
 Status: planning only, requested 2026-11-06. This document does not authorize implementation, installation, capture, publishing, infrastructure purchases or changes to the current scanner boundary. No Companion installer or hosted-to-local connection exists yet. Last priority: do not start O-10 feasibility, packaging or deployment until the readiness gate below is met and the owner asks to proceed.
+
+### Scan options researched 2026-12-24 (owner decision pending)
+
+A hosted page cannot read game traffic, and no copied link contains the relic inventory (SOURCES). Something must run on the player's Windows PC. Orbit already works as a static site: a build served without the scanner API kept its features, and only the scan panel was unavailable.
+
+| Option | Player steps | Work and limits |
+| --- | --- | --- |
+| A. PowerShell command, then paste or import (recommended first) | Copy a command, approve Windows, enter the game, paste in Orbit | Smallest step. Reuses the reader download, digest check and capture logic in `server/`. No local port or browser permission. Needs a paste button, and a test of paste size with a real inventory. Publish the readable script and its source. |
+| B. Live link to Reliquary | Install and open Reliquary, allow the browser prompt | Little code and live updates, proven by Fribbels. Depends on Reliquary's message format, its open listener and browser support. |
+| C. Orbit Companion (O-10a to O-10h) | Install once, then one button | Best experience and most work: installer, signing, pairing and updates. |
+
+A does not need the transport proof below. It also gives B and C a fallback. The scan panel must stop telling hosted visitors to run `npm.cmd start`.
 
 ### Core-feature readiness gate
 

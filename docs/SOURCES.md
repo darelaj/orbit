@@ -139,6 +139,22 @@ Research date: 2026-11-05. Sources are community services or wrappers unless oth
 - [Fribbels](https://fribbels.github.io/hsr-optimizer/) documents full-inventory imports for both scanners; its Enka profile import covers showcase, and HoYoLAB import covers equipped character relics.
 - Reliquary JSON separates active `substats`, `preview_substats`, and `reroll_substats`: [export models](https://github.com/IceDynamix/reliquary-archiver/blob/main/src/export/fribbels/models.rs).
 
+### Speed mechanics, read 2026-12-24
+
+Community sources, not official statements. Both pages were read in full where cited.
+
+- [KQM speed guide](https://hsr.keqingmains.com/misc/speed-guide/): a 10,000-point gauge, `AV = gauge / SPD`; a SPD change scales remaining AV by `old SPD / new SPD`; advance and delay add or subtract fixed gauge, never below 0; of several 100% advances in a row, the last one applied acts first.
+- [Fandom Speed](https://honkai-star-rail.fandom.com/wiki/Speed): the same formulas, 150 AV for the first cycle of each wave and 100 AV after it, breakpoints 120, 133.4, 142.9, 160 and 171.5, and the difference between "immediately take action" and "advance by 100%".
+- Mode budgets from Fandom: [Anomaly Arbitration](https://honkai-star-rail.fandom.com/wiki/Anomaly_Arbitration) (first cycle 300 AV, no reset between waves), [Apocalyptic Shadow](https://honkai-star-rail.fandom.com/wiki/Apocalyptic_Shadow) (2,000 AV per node, no cycles), [Pure Fiction](https://honkai-star-rail.fandom.com/wiki/Pure_Fiction) (4 or 5 cycles, no reset between waves; first-cycle length not stated).
+- Set, Light Cone and Trace effects were checked in StarRailRes at the pinned commit. Five-star SPD substat rolls there are 2.0, 2.3 or 2.6.
+- Not found: who acts first when two units reach the same AV without a 100% advance.
+
+### Scanning for a hosted site, read 2026-12-24
+
+- Warp trackers read a warp-history link from the game's web cache ([Reliquary's own lookup](https://github.com/IceDynamix/reliquary-archiver/blob/v0.21.0/src/warps/authkey.rs)). That link only opens warp history. Reliquary gets relics from network packets at login instead.
+- Hosted Fribbels receives relics live from Reliquary on the same PC through `ws://127.0.0.1:23313/ws` ([client](https://github.com/fribbels/hsr-optimizer/blob/main/src/lib/tabs/tabImport/scannerStore.ts)). At v0.21.0 that [server](https://github.com/IceDynamix/reliquary-archiver/blob/v0.21.0/src/websocket.rs) listens on every network interface and its connection handler checks no origin or token.
+- Browsers that support Local Network Access ask permission before a public site reaches this PC, WebSockets included, and require HTTPS: [MDN](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Local_network_access), [Chrome](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access). Safari support is unconfirmed.
+
 ### Alternative APIs
 
 - [MiHoMo](https://march7th.xyz/en/api/) offers HSR public-player raw and parsed APIs, not full unequipped inventory.

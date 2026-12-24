@@ -4,11 +4,11 @@ This is a concise evidence index, not a fresh test run. Historical reports remai
 
 ## Scanner updates, character images and clearer flows, 2026-12-24
 
-99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. New cases cover update selection, digest/size/marker/name rejection, restart and tampering, rollback, a missing engine, authenticated update routes, 98 automatic profiles (Seele and Firefly against hand-checked totals), the earlier data pin and all 99 icon files. The initial script fell from 517.91 kB to about 298 kB; the build tools (about 542 kB, mostly character data) load on first use.
+99 Vitest tests, 24 Node server tests, strict typecheck and the production build passed. New cases cover update selection, digest/size/marker/name rejection, restart and tampering, rollback, an explicit retry, a missing engine, removal of unexpected reader files, authenticated update routes, 98 automatic profiles (fixed totals for Seele and Firefly, derived from the same source data rather than read from the game), the earlier data pin and all 99 icon files. The initial script fell from 517.91 kB to about 298 kB; the build tools (about 542 kB, mostly character data) load on first use.
 
 The updater ran against the live GitHub release metadata with an already downloaded v0.21.0 file in a scratch folder: digest, size and markers passed. The file was never executed.
 
-The production build under the real CSP, with a synthetic 99-character scan, was driven from scan to preview, replacement, **Improve this build**, optimizer, candidate and speed team at 1440px dark. All 99 icons loaded, no console errors. The four views had no horizontal overflow at 390px, checked in light.
+The production build under the real CSP, with a synthetic 99-character scan, was driven from scan to preview, replacement, **Improve this build**, optimizer, candidate and speed team at 1440px dark. All 99 icons loaded, no console errors. The UI audit covered all four views at 1440 and 390px in both themes: no overflow, no targets under 44px, contrast at least 5.44:1. The Optimizer results list was audited empty.
 
 Not covered: a real scan or Administrator prompt with either engine version, v0.21.0 warp-data containment on a real run, in-game stat matching for the added characters, other browsers and screen readers.
 

@@ -199,19 +199,23 @@ test('updater refuses older, unverifiable, altered or incompatible releases and 
   }
   assert.throws(() => readRelease({ tag_name: 'v9.0.0', prerelease: true, assets: [] }), /Unrecognized/);
 });
-test('a new engine that breaks is rolled back once and never reinstalled; a completed scan proves it', async t => {
+test('a new engine that breaks is rolled back and only reinstalled on request; a completed scan proves it', async t => {
   let mode = 'native_exit'; let used;
   const launch = async (_, directory, engine) => { used = engine.version; if (mode === 'ok') await output(directory); else await writeFile(join(directory, 'status.json'), JSON.stringify({ state: 'incomplete', reason: mode })); };
   const broken = await makeUpdater(t, release('9.0.0')); await useBaseline(broken);
   await broken.check();
   const scanner = await makeScanner(t, { launch, updater: broken });
-  mode = 'initialization_missing'; scanner.start(); await scanner.operation;
-  assert.equal(used, '9.0.0'); assert.equal(broken.engine.version, '9.0.0');
+  for (mode of ['initialization_missing', 'capture_setup', 'exit_unknown']) {
+    scanner.start(); await scanner.operation;
+    assert.equal(used, '9.0.0'); assert.equal(broken.engine.version, '9.0.0', mode);
+  }
   mode = 'native_exit'; scanner.start(); await scanner.operation;
   assert.equal(broken.engine.version, ENGINE.version); assert.match((await scanner.status()).job.message, /went back to scanner/);
   await broken.check(); assert.equal(broken.status().state, 'rejected'); assert.equal(broken.engine.version, ENGINE.version);
   mode = 'ok'; scanner.start(); await scanner.operation; assert.equal(used, ENGINE.version);
   await assert.rejects(scanner.rollBack(), /No earlier/);
+  scanner.update(); await broken.operation;
+  assert.equal(broken.engine.version, '9.0.0'); assert.deepEqual(broken.rejected, []); assert.equal(broken.status().state, 'updated');
 
   const good = await makeUpdater(t, release('9.0.0')); await good.check();
   const working = await makeScanner(t, { launch, updater: good });
@@ -257,7 +261,7 @@ test('projection forwards only supported progression and preserves roster omissi
 });
 test('successful one-shot result expires, uses job identity and removes all run files', async t => {
   let now = 1000;
-  const scanner = await makeScanner(t, { now: () => now });
+  const scanner = await makeScanner(t, { now: () => now, launch: async (_, directory) => { await output(directory); await mkdir(join(directory, 'data', 'nested'), { recursive: true }); await writeFile(join(directory, 'data', 'nested', 'unexpected.db'), 'private'); } });
   const { id } = scanner.start(); await scanner.operation;
   assert.equal((await scanner.status()).job.state, 'ready');
   assert.equal(JSON.parse(scanner.result(id)).relics[0].substats[0].value, 2.032);

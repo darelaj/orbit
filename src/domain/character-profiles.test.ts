@@ -37,7 +37,7 @@ test('reviewed character growth and anchor-mapped minor Traces match independent
   expect(bronya.corrections['CRIT DMG_']).toBeCloseTo(74);
 });
 
-test('extended profiles match hand-checked level 80 stats, with flat SPD Traces added as points', () => {
+test('extended profiles match fixed level 80 totals, with flat SPD Traces added as points', () => {
   const seele = resolveCharacterProfile(inventory('1102', 'Hunt'), '1102', options).profile!;
   expect(seele.base.HP).toBeCloseTo(931.392, 3); expect(seele.base.ATK).toBeCloseTo(640.332, 3); expect(seele.base.SPD).toBe(115);
   expect(seele.corrections['ATK_']).toBeCloseTo(28); expect(seele.corrections['CRIT DMG_']).toBeCloseTo(74);

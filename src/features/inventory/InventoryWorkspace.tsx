@@ -1,13 +1,18 @@
 import ScannerPanel from './ScannerPanel';
 import { catalogueItem, formatMainStat } from '../../domain/catalogue';
 import { LoadoutOrbit, RelicCard, RelicDetails, StatLedger, type RelicView } from '../../app/Equipment';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { backupInventory, formatStat, referenceWarnings, inventorySlots, MAX_BYTES, parseInventory, type Inventory, type InventoryRelic, type Stat } from '../../domain/inventory';
 import { loadInventory, saveInventory } from '../../storage/inventory';
 import './inventory.css';
 
 // Build tools carry the character data and the optimizer, so they load on first use.
 const ComparisonWorkspace = lazy(() => import('../comparison/ComparisonWorkspace'));
+class LoadBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <div role="alert"><p>Build tools stopped working. Check that Orbit is still running, then reload. Unsaved builds are lost; saved data is not affected.</p><button onClick={() => location.reload()}>Reload Orbit</button></div> : this.props.children; }
+}
 
 function relicView(relic: InventoryRelic, names: Map<string, string>): RelicView {
   const item = catalogueItem(relic);
@@ -126,7 +131,7 @@ export default function InventoryWorkspace({ visible, onInventory, comparisonVis
     {busy && <p role="status">Opening your inventory…</p>}
     {error && <p role="alert">{error}</p>}
     {pending && <div className="notice" ref={preview} tabIndex={-1}><p>{pending.relics.length} {pending.relics.length === 1 ? 'relic' : 'relics'} from {pending.source === 'reliquary_archiver' ? 'Reliquary' : pending.source}.{importChanges(inventory, pending)}{inventory ? ' Replacing removes the inventory saved now. Saved builds and teams stay.' : ''}{pending.relics.length ? '' : ' This file is empty.'}</p><button className="primary" disabled={busy} onClick={() => void commit()}>Replace inventory</button><button disabled={busy} onClick={() => setPending(null)}>Cancel import</button></div>}
-    <div hidden={!buildsVisible}>{buildsOpened && <Suspense fallback={<p role="status">Opening build tools…</p>}><ComparisonWorkspace speedVisible={speedVisible} optimizerVisible={optimizerVisible} inventory={inventory} request={buildRequest} /></Suspense>}</div>
+    <div hidden={!buildsVisible}>{buildsOpened && <LoadBoundary><Suspense fallback={<p role="status">Opening build tools…</p>}><ComparisonWorkspace speedVisible={speedVisible} optimizerVisible={optimizerVisible} inventory={inventory} request={buildRequest} /></Suspense></LoadBoundary>}</div>
     {visible && inventory && <>
       <div className="equipment-workspace"><div className="collection-workspace">
         {hero && <LoadoutOrbit characterId={hero} name={ownerName(hero)} alt={`${ownerName(hero)} artwork`} caption={`${inventory.relics.filter(r => r.location === hero).length} relics equipped`} onSelect={select}

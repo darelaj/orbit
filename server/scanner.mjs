@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, stat, unlink, rmdir, readdir } from 'node:fs/promises';
+import { mkdir, readFile, stat, unlink, rm, rmdir, readdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { enginePath, verifyEngine } from './engine.mjs';
 import { EngineUpdater } from './updater.mjs';
@@ -8,9 +8,9 @@ import { EngineUpdater } from './updater.mjs';
 export const MAX_EXPORT_BYTES = 20 * 1024 * 1024;
 export const RESULT_TTL = 5 * 60 * 1000;
 const busyStates = new Set(['permission', 'starting', 'capturing', 'discarding']);
-const files = ['output.json', 'status.json', 'status.tmp', 'stdout.txt', 'stderr.txt', 'stdin.txt', 'crashlog.txt', 'warps.sqlite3', 'warps.sqlite3-wal', 'warps.sqlite3-shm', 'warps.sqlite3-journal'];
-// Failures that point at the engine itself rather than at timing, permissions or the game version.
-const engineFaults = new Set(['native', 'native_exit', 'crash', 'exit_unknown', 'capture_setup', 'export_missing', 'export']);
+const files = ['output.json', 'status.json', 'status.tmp', 'stdout.txt', 'stderr.txt', 'stdin.txt', 'crashlog.txt'];
+// Failures that point at the engine itself rather than at Windows, timing, permissions or the game version.
+const engineFaults = new Set(['native', 'native_exit', 'crash', 'export_missing', 'export']);
 class ScanError extends Error { constructor(message, reason) { super(message); this.reason = reason; } }
 const messages = {
   permission: 'Approve the Windows prompt to start the scanner.',
@@ -18,7 +18,7 @@ const messages = {
   capturing: 'Listening. Enter the game now. You have 120 seconds.',
   discarding: 'Discarded. Waiting for the scanner to finish, up to 120 seconds.',
   ready: 'Scan received. Review it before replacing your inventory.',
-  cancelled: 'Scan discarded. Your saved inventory is unchanged.',
+  cancelled: 'That scan is closed. You can start a new one.',
   expired: 'This scan expired after five minutes. Scan again.',
 };
 function pick(value, keys) {
@@ -91,6 +91,8 @@ export class Scanner {
   async clean(directory) {
     if (!resolve(directory).startsWith(resolve(this.runs) + sep)) throw new Error('Invalid scan directory.');
     for (const file of files) await unlink(join(directory, file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    // Whatever the reader keeps for itself, such as warp history, stays in this folder.
+    await rm(join(directory, 'data'), { recursive: true, force: true });
     await rmdir(directory).catch(error => { if (error.code !== 'ENOENT') throw error; });
   }
   async status() {
@@ -179,7 +181,7 @@ export class Scanner {
   /** Runs in the background; progress is part of status(). */
   update() {
     if (!this.supported) throw new Error('Integrated scanning requires Windows x64. Use JSON import on this platform.');
-    void this.updater.check();
+    void this.updater.check(true);
   }
   /** Notices an engine that arrived after startup. */
   async refreshEngine() {

@@ -52,11 +52,12 @@ export class EngineUpdater {
     await writeFile(temporary, JSON.stringify({ engine: this.engine, previous: this.previous, proven: this.proven, rejected: this.rejected }));
     await rename(temporary, this.file);
   }
-  check() {
-    this.operation ??= this.update().catch(() => { this.state = 'failed'; }).finally(() => { this.operation = null; });
+  /** A check the user asks for may retry a version that failed here before. */
+  check(retryRejected = false) {
+    this.operation ??= this.update(retryRejected).catch(() => { this.state = 'failed'; }).finally(() => { this.operation = null; });
     return this.operation;
   }
-  async update() {
+  async update(retryRejected) {
     if (this.abort.signal.aborted) return;
     this.state = 'checking'; this.version = null;
     const response = await this.fetcher(LATEST, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'scanner-update-check' }, signal: AbortSignal.any([this.abort.signal, AbortSignal.timeout(20000)]) });
@@ -68,7 +69,7 @@ export class EngineUpdater {
       this.state = 'current'; return;
     }
     this.version = version;
-    if (this.rejected.includes(version)) { this.state = 'rejected'; return; }
+    if (this.rejected.includes(version) && !retryRejected) { this.state = 'rejected'; return; }
     if (!engine) { this.state = 'incompatible'; return; }
     this.state = 'downloading';
     let compatible = true;
@@ -81,6 +82,7 @@ export class EngineUpdater {
     // Keep one fallback: the running engine if it has completed a scan, otherwise the one before it.
     const [before, active] = [this.previous, this.engine];
     const previous = this.proven || !before ? active : before;
+    this.rejected = this.rejected.filter(old => old !== version);
     await this.swap(engine, previous, false);
     for (const old of [before, active]) if (old && old.version !== previous.version) await this.remove(old);
     this.state = 'updated';
@@ -102,7 +104,7 @@ export class EngineUpdater {
     await this.save().catch(() => {});
   }
   get canRollBack() { return !this.proven && this.previous !== null; }
-  /** Returns to the last working engine and never installs the failed version again. */
+  /** Returns to the last working engine. Automatic checks then skip the failed version. */
   async rollBack(version = this.engine.version) {
     if (!this.canRollBack || version !== this.engine.version) return false;
     await verifyEngine(enginePath(this.root, this.previous), this.previous);

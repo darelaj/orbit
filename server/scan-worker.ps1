@@ -27,7 +27,8 @@ try {
     if ((Get-FileHash -LiteralPath $engine -Algorithm SHA256).Hash.ToLowerInvariant() -ne $settings.sha256 -or (Get-Item -LiteralPath $engine).Length -ne $settings.bytes) { throw 'Checksum mismatch' }
     $env:NO_SELF_UPDATE = '1'
     # Newer readers record warp history. Keep it in the run folder, which Orbit deletes after the scan.
-    $env:RELIQUARY_ARCHIVER_DATA_DIR = $run
+    $env:RELIQUARY_ARCHIVER_DATA_DIR = Join-Path $run 'data'
+    New-Item -ItemType Directory -Force -Path $env:RELIQUARY_ARCHIVER_DATA_DIR | Out-Null
     $env:RUST_LOG = 'reliquary_archiver=info'
     # EOF prevents the upstream panic handler from waiting for an invisible Enter prompt.
     [IO.File]::WriteAllText($nativeInputPath, '')

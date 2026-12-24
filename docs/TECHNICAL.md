@@ -189,9 +189,9 @@ Automatic updates (owner request, 2026-12-24) may replace the active engine with
 - Read only `releases/latest` of the official repository, without user data. Ignore drafts and prereleases. Build the download URL locally from a strictly numeric version; never use URLs from the response.
 - Require the exact asset name, GitHub's `sha256:` digest and a size up to 150 MiB; verify both after download. Without executing the file, require the CLI flags and stdout markers the worker relies on. Otherwise report `incompatible` and keep the current engine.
 - `.cache/scanner/engine.json` records the active engine, one fallback, whether the active one has completed a scan, and rejected versions. A missing, invalid or tampered record/binary falls back to the baseline; a baseline newer than the record wins.
-- Until the first completed scan, `native`, `native_exit`, `crash`, `exit_unknown`, `capture_setup`, `export_missing` or an invalid export restores the fallback and rejects that version. `initialization_missing` is ambiguous, so the user decides with **Use previous version**. `unsupported_version` triggers a check instead.
+- Until the first completed scan, `native`, `native_exit`, `crash`, `export_missing` or an invalid export restores the fallback and rejects that version. `exit_unknown`, `capture_setup` and `initialization_missing` can have other causes, so the user decides with **Use previous version**. Automatic checks skip rejected versions; **Check for updates** retries them. `unsupported_version` triggers a check instead.
 - Each job keeps the engine it started with; the elevated helper verifies the size and digest passed for that job. Downloads never start a scan or request elevation.
-- v0.21.0 records warp history. The helper points its data directory at the run folder and Orbit deletes that database with the other run files.
+- v0.21.0 records warp history. The helper points its data directory at `data` inside the run folder, which Orbit deletes with everything in it.
 
 `npm.cmd start` builds, reserves the origin, verifies/provisions on Windows x64 and enables controls; `npm.cmd run scanner:setup` only provisions. Dev/preview are frontend-only and show connection guidance. Helpers use a process-scoped policy; no global Windows policy changes. No capture starts during install, startup, health checks, build or tests.
 

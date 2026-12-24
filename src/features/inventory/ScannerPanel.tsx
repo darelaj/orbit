@@ -7,7 +7,7 @@ function updateText({ update }: ScannerStatus) {
   return {
     idle: '', off: 'Automatic updates are turned off.', checking: 'Checking for updates…', downloading: `Downloading scanner ${update.version}…`,
     current: 'Up to date.', updated: 'Just updated.', failed: 'Could not check for updates. The installed version still works.',
-    incompatible: `${next} needs a newer Orbit. Update Orbit to use it.`, rejected: `${next} did not work here, so Orbit is staying on this version.`,
+    incompatible: `${next} needs a newer Orbit. Update Orbit to use it.`, rejected: `${next} did not work here. Choose Check for updates to try it again.`,
   }[update.state];
 }
 

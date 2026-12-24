@@ -26,7 +26,7 @@ The result opens by itself when the scan is done. Check the count, then choose *
 
 ### Scanner updates
 
-While Orbit runs from `npm.cmd start`, it checks the official Reliquary releases on GitHub at startup, every six hours, and after a scan fails because the game version is unsupported. A newer release is downloaded, checked against GitHub's published size and SHA-256, and used for the next scan. **Check for updates** does this on demand. If a new version crashes or returns an unusable export before its first successful scan, Orbit goes back to the previous version and skips the broken one; **Use previous version** does the same by hand.
+While Orbit runs from `npm.cmd start`, it checks the official Reliquary releases on GitHub at startup, every six hours, and after a scan fails because the game version is unsupported. A newer release is downloaded, checked against GitHub's published size and SHA-256, and used for the next scan. **Check for updates** does this on demand. If a new version crashes or returns an unusable export before its first successful scan, Orbit goes back to the previous version and automatic checks skip the broken one. **Use previous version** does the same by hand, and **Check for updates** tries the skipped version again.
 
 Updated releases have not been reviewed by Orbit, and the scanner runs as Administrator during a scan. You are trusting the Reliquary publisher on GitHub. To stay on the reviewed version, set `ORBIT_SCANNER_AUTO_UPDATE=off` before starting Orbit; an update already installed stays active until you delete `.cache/scanner/engine.json`.
 

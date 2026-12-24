@@ -22,6 +22,10 @@ export type Inventory = {
   roster: RosterInfo;
   lightConeSource: RosterInfo['source'];
 };
+export function formatStat({ key, value }: Stat): [label: string, value: string] {
+  // Three decimals drop float32 export noise but keep hidden SPD precision; stored values stay exact.
+  return [key.replace(/_$/, ''), `${Number(value.toFixed(3))}${key.endsWith('_') ? '%' : ''}`];
+}
 export const MAX_BYTES = 20 * 1024 * 1024;
 export const MAX_RELICS = 10000;
 const subKeys = ['HP', 'ATK', 'DEF', 'HP_', 'ATK_', 'DEF_', 'SPD', 'CRIT Rate_', 'CRIT DMG_', 'Effect Hit Rate_', 'Effect RES_', 'Break Effect_'];

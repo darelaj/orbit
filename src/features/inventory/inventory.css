@@ -1,23 +1,18 @@
-.import-workspace { margin: 0 0 24px; }
-.scanner-panel { margin: 16px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-.scanner-panel > summary { padding: 12px 16px; }
-.scanner-content { padding: 0 16px 16px; max-width: 900px; overflow-wrap: anywhere; }
+.source-bar { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; margin-bottom: 22px; }
+.scanner-panel { flex: 1 1 280px; min-width: 0; border-radius: 6px; background: var(--surface); }
+.scanner-panel[open] { flex-basis: 100%; border-radius: 12px; }
+.scanner-panel > summary { padding: 10px 16px; }
+.scanner-content { padding: 0 16px 18px; max-width: 900px; overflow-wrap: anywhere; }
 .scanner-content p, .scanner-content ol { margin: 12px 0; }
 .scanner-content ol { padding-left: 22px; }
 .scanner-content li + li { margin-top: 8px; }
 .scanner-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.scanner-state { min-height: 44px; padding: 12px; background: var(--surface-hover); border-radius: 4px; }
+.scanner-state { min-height: 44px; padding: 12px; background: var(--surface-hover); border-radius: 6px; }
 .scanner-content code { white-space: normal; }
-.import-toolbar, .inventory-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0; }
-.import-toolbar label { display: grid; gap: 8px; min-width: 0; }
-.import-toolbar input { max-width: 100%; }
-.imported-card { text-align: left; height: auto; min-height: 230px; padding: 16px; gap: 12px; overflow-wrap: anywhere; }
-.imported-card > strong { font-size: 16px; }
-.import-workspace .filter-fields { display: flex; flex-wrap: wrap; }
-.import-workspace .filter-fields label { display: grid; gap: 8px; flex: 1 1 160px; min-width: 0; }
-.import-workspace button { min-height: 44px; }
-.import-workspace .detail-panel { padding: 20px; overflow-wrap: anywhere; }
-
-.imported-identity { display: flex; gap: 10px; align-items: center; }
-.imported-identity img { width: 56px; height: 56px; object-fit: contain; }
-.import-workspace .detail-panel img, .import-workspace .detail-dialog img { width: 128px; height: 128px; object-fit: contain; }
+.more-filters { margin: -8px 0 16px; }
+.more-filters > summary { justify-content: start; width: fit-content; }
+.more-filters > .filter-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+.inventory-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 22px 0; }
+.import-meta { color: var(--muted); font-size: 13px; }
+@media (max-width: 850px) { .more-filters > .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { .source-bar > * { flex: 1 1 100%; justify-content: center; } }

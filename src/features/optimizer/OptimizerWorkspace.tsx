@@ -2,10 +2,10 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {candidateGroups,validateSearchOptions,type SearchReport,type Progress} from '../../domain/optimizer';
 import {validateProfile,type BuildProfile,type Loadout} from '../../domain/comparison';
 import {assessCurrentBuild,assessCandidate,classifySearch} from '../../domain/assessment';
-import {inventorySlots,type Inventory} from '../../domain/inventory';
+import {formatStat,inventorySlots,type Inventory} from '../../domain/inventory';
 import {OptimizerRunner} from './runner';
 import {catalogueItem,formatMainStat} from '../../domain/catalogue';
-import {GameImage} from '../../app/Equipment';
+import {RelicIcon} from '../../app/Equipment';
 import GoalControls,{statLabel,type BuildGoal} from './GoalControls';
 import './optimizer.css';
 
@@ -34,8 +34,7 @@ export default function OptimizerWorkspace({inventory,profile,current,goal,onGoa
   let delta:ReturnType<typeof assessCandidate>|null=null;let deltaError='';
   if(result)try{delta=assessCandidate(profile,current,result.loadout,options.objective);}catch(e){deltaError=e instanceof Error?e.message:'Current build cannot be compared.';}
   return <section className="optimizer-workspace" aria-label="Relic optimizer">
-    <h3>Find a better build</h3><p>Choose what matters for this character. Search uses static panel stats, not combat damage.</p>
-    <div className="build-search-layout"><div><GoalControls value={goal} onChange={onGoalChange} inventory={inventory}/>
+    <div className="build-search-layout"><div className="build-search-goal"><h3>Find a better build</h3><p className="muted">Search uses static panel stats, not combat damage.</p><GoalControls value={goal} onChange={onGoalChange} inventory={inventory}/>
       <p>{groups.reduce((sum,g)=>sum+g.length,0)} eligible relics · {goal.borrow?'Borrowing enabled':'Unequipped + this character only'} · {pool.filter(r=>r.location&&r.location!==owner).length} relics from other characters in scope.</p>
       <p>{options.mode==='exact'?'Exact search':'Quick search: limited coverage'} · {Object.values(options.maximums??{}).filter(v=>v!==undefined).length} maximum constraints.</p>
       {blocked&&<p id="search-blocked" role="status">{blocked}</p>}
@@ -43,7 +42,7 @@ export default function OptimizerWorkspace({inventory,profile,current,goal,onGoa
       <div className="comparison-toolbar">{running?<button onClick={cancel}>Cancel search</button>:<button className="primary" disabled={!!blocked} aria-describedby={blocked?'search-blocked':undefined} onClick={start}>Find builds</button>}</div>
       {running&&<p role="status">Searching… {progress?`${progress.evaluated} / ${progress.total} combinations · ${progress.feasible} matching`:'Preparing relic pool'}</p>}{error&&<p role="alert">{error}</p>}{cancelled&&<p role="status">Search cancelled. No build was applied.</p>}
     </div><section aria-label="Optimizer results" className="build-search-results">
-      {!report?<p>{running?'Results will appear when the search completes.':'Choose a goal and find builds to see upgrades here.'}</p>:<>
+      {!report?<div className="results-empty"><h3>{running?'Searching your relics':'No results yet'}</h3><p>{running?'Results will appear when the search completes.':'Choose a goal and find builds to see upgrades here.'}</p></div>:<>
         <h3>{classification.kind==='exact-optimum'?'Best in this relic pool':classification.kind==='best-found'?'Best found':classification.kind==='no-feasible'?'No build meets these targets in this relic pool':'No matching build found in this search'}</h3>
         <p>{report.exhaustive?'All filtered combinations evaluated.':'Incomplete coverage: matching or better builds may exist.'} Results apply only to this static model and selected pool.</p>
         {report.invalid>0&&<p>{report.invalid} invalid calculations excluded; no unqualified optimum is claimed.</p>}
@@ -51,8 +50,8 @@ export default function OptimizerWorkspace({inventory,profile,current,goal,onGoa
           <h4>Build {selected+1} · {statLabel(options.objective)} {result.score.toFixed(3)}</h4>
           <p>SPD {result.totals.SPD.toFixed(3)} · CRIT Rate {result.totals['CRIT Rate_'].toFixed(3)}% · CRIT DMG {result.totals['CRIT DMG_'].toFixed(3)}%</p>
           <p>{assessCurrentBuild(profile,result.loadout,options).targets.status==='met'?'Targets met':goal.choice==='targets'?'Review target status':'No minimum targets selected'}</p>
-          {delta&&<p>{delta.currentPartial?'Compared with partial current equipment':'Compared with the reference build'}: {delta.changedSlots.length} changed slots · {statLabel(options.objective)} change {delta.objectiveChange>=0?'+':''}{delta.objectiveChange.toFixed(3)} · SPD change {delta.stats.find(s=>s.key==='SPD')!.delta.toFixed(3)}</p>}{deltaError&&<p>{deltaError}</p>}
-          <div className="optimizer-result-slots">{inventorySlots.map(slot=>{const r=result.loadout[slot]!;const item=catalogueItem(r);return <div key={slot}>{item&&<GameImage file={`relic/${item.icon}`} alt=""/>}<strong>{slot}</strong><span>{item?.name??r.setName}</span><small>{r.location&&r.location!==owner?`Borrowed from ${inventory?.characters.find(c=>c.id===r.location)?.name??r.location}`:r.location?'Currently equipped':'Unequipped'}</small><details><summary aria-label={`${slot} relic details`}>Relic details</summary><p>{r.mainStat} {formatMainStat(r)}</p><p>Active substats: {r.substats.map(s=>`${statLabel(s.key)} ${String(s.value)}`).join(', ')||'none'}.</p><small>ID {r.id}</small></details></div>;})}</div>
+          {delta&&<p>{delta.currentPartial?'Compared with partial current equipment':'Compared with the reference build'}: {delta.changedSlots.length} changed slots · {statLabel(options.objective)} change {delta.objectiveChange>=0?'+':''}{delta.objectiveChange.toFixed(3)} · SPD change {delta.stats.find(s=>s.key==='SPD')!.delta>0?'+':''}{delta.stats.find(s=>s.key==='SPD')!.delta.toFixed(3)}</p>}{deltaError&&<p>{deltaError}</p>}
+          <div className="optimizer-result-slots">{inventorySlots.map(slot=>{const r=result.loadout[slot]!;const item=catalogueItem(r);return <div key={slot}><RelicIcon image={item?`relic/${item.icon}`:null} rarity={r.rarity}/><strong>{slot}</strong><span>{item?.name??r.setName}</span><small>{r.location&&r.location!==owner?`Borrowed from ${inventory?.characters.find(c=>c.id===r.location)?.name??r.location}`:r.location?'Currently equipped':'Unequipped'}</small><details><summary aria-label={`${slot} relic details`}>Relic details</summary><p>{r.mainStat} {formatMainStat(r)}</p><p>Active substats: {r.substats.map(s=>formatStat(s).join(' ')).join(', ')||'none'}.</p><small>ID {r.id}</small></details></div>;})}</div>
           {result.warnings.map(w=><p key={w}>{w}</p>)}<button className="primary" onClick={()=>onApply(structuredClone(result.loadout))}>Compare build</button>
         </>}
         <details><summary>Search coverage and constraints</summary><p>{report.evaluated} / {report.total} combinations · {report.feasible} matching · {report.rejected} rejected · {report.invalid} invalid. Up to ten results retained.</p><p>{inventorySlots.map((s,i)=>`${s}: ${report.counts[i]}`).join(' · ')}</p>{report.invalidReasons.map(reason=><p key={reason}>{reason}</p>)}{report.missedBounds.map(bound=><p key={bound.stat}>{statLabel(bound.stat)}: {bound.builds} evaluated, calculable builds missed this bound. Counts can overlap.</p>)}</details>

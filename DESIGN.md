@@ -2,6 +2,17 @@
 
 Status: O-03b implements the owner's Figma reference with the approved review revisions. The earlier O-03a layout is superseded. The synthetic demo remains separate from O-04a personal inventory import. Imported items use the same panel/grid/theme language with catalogue-derived main stats and sourced local set/slot icons; unknown sets keep textual identification; no unrelated artwork is substituted. Manual-profile calculation and A/B comparison are implemented in O-05; optimization is implemented in O-06 and the fixed-speed timeline is implemented in O-07. See the Figma implementation reference below for source frames/deviations and docs/VERIFICATION.md for executed checks.
 
+## Current direction, 2026-12-24
+
+The owner asked for a better-looking interface that need not follow Figma rigidly. This section supersedes the Figma palette, type roles, radii, banner and timeline placement below; interaction, wording, precision and accessibility contracts still apply.
+
+- **Signature:** six relics orbit the selected character, as on the HSR relic screen (`LoadoutOrbit`). Narrow containers drop the ellipse and line the six slots up below the character. Everything around it stays quiet.
+- **Palette:** indigo ink page/panel `#161826`/`#1f2235` with brass `#e2be7c`; light cool gray `#e4e6ee`/`#f8f8fb` with dark brass `#765211`. Tokens live in `styles.css`. Rarity gradients appear only behind relic icons.
+- **Type:** Rajdhani for headings and main measurements, Inter with tabular figures for everything else, 12px minimum. IBM Plex Mono remains bundled but is no longer used.
+- **Shape:** panels 12px, relic icon tiles with one large corner, pill primary buttons. No left stripes, uppercase eyebrows or outlines on every panel.
+- **Composition:** Comparison pairs a build rail with a main column; Optimizer leads with its goal panel; the Speed timeline sits in the results rather than under Speed details.
+- **Numbers:** display rounds to three decimals; Source & precision keeps exact values.
+
 ## Decisions from the owner
 
 | Topic | Accepted direction |

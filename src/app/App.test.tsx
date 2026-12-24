@@ -18,6 +18,19 @@ test('keyboard skip link preserves the current calculation workspace', async () 
   }
 });
 
+test('workspace links never target an element, so switching views starts at the top with only relevant controls', async () => {
+  const user=userEvent.setup();render(<App/>);
+  expect(screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBeNull();
+  for(const name of ['Comparison','Optimizer','Speed tuning','Inventory']){
+    document.documentElement.scrollTop=500;
+    await user.click(screen.getByRole('link',{name}));
+    expect(document.getElementById(location.hash.slice(1))).toBeNull();
+    expect(document.documentElement.scrollTop).toBe(0);
+    expect(!!screen.getByText('Scan inventory from HSR').closest('[hidden]')).toBe(name!=='Inventory');
+    expect(!!screen.queryByRole('button',{name:'Exit demo'})).toBe(name==='Inventory');
+  }
+});
+
 test('comparison navigation preserves unsaved manual profile across views', async () => {
   const user=userEvent.setup();
   render(<App />);

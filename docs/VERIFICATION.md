@@ -2,6 +2,14 @@
 
 This is a concise evidence index, not a fresh test run. Historical reports remain in Git. Add a scoped current result when behavior changes; do not append every old checkpoint or label historical results as current indefinitely. Test requirements live in [TECHNICAL](TECHNICAL.md#verification-policy).
 
+## Visual refresh and quick-search fix, 2026-12-24
+
+Quick search could hold a slot at one relic for an entire run because its indices were evenly spaced. A regression test failed before the coprime-step change and passes after it. 96 Vitest tests, 19 Node scanner tests, strict typecheck and the production build passed; the existing >500 kB chunk advisory remains (517.91 kB).
+
+Synthetic in-memory inventory in the browser: the UI audit covered all four views at 1440 light/dark and 1000/390 dark without overflow, contrast failures (minimum 5.44:1 light, 6.25:1 dark) or targets under 44px. Later layout edits were rechecked in light at 1000 and 390 for overflow, and at 390 for target height. The production bundle ran under the real CSP with a stub scanner: theme applied before render, no recorded violations or console errors.
+
+Not covered: real inventory, native capture/UAC, other browsers, screen readers and owner visual approval.
+
 ## Scanner protocol pin update, 2026-11-14
 
 Reported `[reader:unsupported_version]` on v0.19.0. Official v0.20.0 (published 2026-11-12) updates the protocol decoder; reviewed CLI, stdout markers, schema-4 export and additive fields against the prior tag. Download-only setup verified the official Packet Monitor asset: 12,358,656 bytes, SHA-256 `ce4a5bb00ba0c3d681772d9151ac2332934dd1b497926c3d7994f40c2a94cd9d`. No native reader, Administrator prompt or personal capture was started. Real-game compatibility still requires owner retry; a pin update alone does not establish it.

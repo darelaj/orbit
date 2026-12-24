@@ -1,24 +1,19 @@
 import { demoRelics, slots, slotNames, type DemoRelic, type Slot } from './demo';
-import { FigmaIcon, GameImage } from './Equipment';
-import { CharacterArtwork } from './CharacterArtwork';
+import { FigmaIcon, LoadoutOrbit, type RelicView } from './Equipment';
 
 export type LockFilter = 'all' | 'locked' | 'unlocked';
 export type SortOrder = 'equipped' | 'slot' | 'slot-reverse';
 
-export function CharacterEquipment({ selectedId, onSelect }: { selectedId: string; onSelect: (relic: DemoRelic) => void }) {
-  return <section className="character-equipment" aria-labelledby="character-name">
-    <div className="character-banner">
-      <div className="character-art"><CharacterArtwork id="1308" alt="Acheron artwork for the demo equipment" /></div>
-      <div className="character-identity"><p className="eyebrow">Equipment context</p><h2 id="character-name">Acheron</h2><p>6 equipped relics <span>· Demo collection</span></p></div>
-    </div>
-    <div className="loadout-slots" role="group" aria-label="Acheron demo equipment">{slots.map(slot => {
-      const relic = demoRelics.find(item => item.slot === slot && item.equipped)!;
-      const selected = relic.id === selectedId;
-      return <button key={slot} onClick={() => onSelect(relic)} aria-label={`View ${slotNames[slot]} equipment`} aria-pressed={selected}>
-        <GameImage file={relic.image} alt="" /><span className="slot-full">{slotNames[slot]}</span><span className="slot-short">{slot}</span><small>{selected ? 'Selected' : '+15 · Equipped'}</small>
-      </button>;
-    })}</div>
-  </section>;
+export function demoView(relic: DemoRelic): RelicView {
+  return { ...relic, slot: slotNames[relic.slot], rarity: 5, level: 15, owner: relic.equipped ? 'Acheron' : '' };
+}
+
+export function CharacterEquipment({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
+  return <LoadoutOrbit characterId="1308" name="Acheron" alt="Acheron artwork for the demo equipment" caption="Demo loadout, 6 relics equipped" onSelect={onSelect}
+    slots={slots.map(slot => {
+      const relic = demoView(demoRelics.find(item => item.slot === slot && item.equipped)!);
+      return { slot: slotNames[slot], relic, selected: relic.id === selectedId };
+    })} />;
 }
 
 type FiltersProps = {

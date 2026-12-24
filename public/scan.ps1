@@ -115,6 +115,7 @@ finally {
         # Game updates often need a newer reader. Anything unexpected falls back to the reviewed version.
         $ready = $false
         try {
+            if ($env:ORBIT_SCANNER_AUTO_UPDATE -eq 'off') { throw 'Automatic updates are off.' }
             $release = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$repository/releases/latest" -TimeoutSec 20
             $file = $release.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1
             if ($release.tag_name -match '^v(\d{1,4}\.\d{1,4}\.\d{1,4})$' -and [version]$Matches[1] -gt [version]$engine.version -and -not $release.draft -and -not $release.prerelease) {
@@ -145,8 +146,13 @@ finally {
         $announced = $false
         do {
             $exited = $child.HasExited
-            # The file is replaced while it is read, so a failed read only means "try again".
-            try { $status = [IO.File]::ReadAllText($statusPath) | ConvertFrom-Json } catch { }
+            if ($exited -or -not $announced) {
+                # The helper replaces this file at any moment: never block it, and treat a failed read as "try again".
+                try {
+                    $stream = [IO.File]::Open($statusPath, 'Open', 'Read', 'ReadWrite, Delete')
+                    try { $status = [IO.StreamReader]::new($stream).ReadToEnd() | ConvertFrom-Json } finally { $stream.Dispose() }
+                } catch { }
+            }
             if (-not $announced -and $status.state -eq 'capturing') { $announced = $true; Write-Host 'Listening. Enter the game now. You have 120 seconds.' -ForegroundColor Yellow }
             if (-not $exited) { Start-Sleep -Milliseconds 400 }
         } until ($exited)

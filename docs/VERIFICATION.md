@@ -4,7 +4,7 @@ This is a concise evidence index, not a fresh test run. Historical reports remai
 
 ## Scan with PowerShell and paste, 2026-12-24
 
-102 Vitest tests, 29 Node server tests, strict typecheck and the production build passed. The new Node tests run the real script text in Windows PowerShell 5.1 with network, elevation and clipboard replaced: exact export text, newer and fallback engines, an altered download (never elevated), a denied prompt, an incomplete scan, a blocked clipboard and temporary-file cleanup. UI tests cover copy, wrong clipboard contents, unsupported schema, paste to saved inventory and the Ctrl+V fallback.
+102 Vitest tests, 31 Node server tests, strict typecheck and the production build passed. The new Node tests run the real script text in Windows PowerShell 5.1 with network, elevation and clipboard replaced: exact export text, newer and fallback engines, an altered download (never elevated), a denied prompt, a live unelevated helper reaching Listening, updates turned off, an incomplete scan, a blocked clipboard and temporary-file cleanup. UI tests cover copy, wrong clipboard contents, unsupported schema, paste to saved inventory and the Ctrl+V fallback.
 
 The panel was checked in the browser on a static host at 1280 and 390px dark, and beside the local server at 390px light: no overflow or contrast failures.
 

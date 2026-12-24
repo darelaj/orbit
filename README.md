@@ -25,7 +25,7 @@ On Windows x64, start with `npm.cmd start`, open **Scan inventory from HSR**, an
 The result opens by itself when the scan is done. Check the count, then choose **Replace inventory**; nothing is saved before that. When both the saved and the new inventory come from Reliquary, the summary also counts new and missing relics. **Discard scan** drops its result and waits for the native process to finish its 120-second capture window; it does not force-kill capture. Closing the panel leaves the job running. Reconnect can recover the current runtime job after a reload. Unread scan results expire after five minutes. A missing/partial/unsupported export leaves your prior inventory untouched; after a game update, the scanner may need a newer release first.
 
 
-Without the local server, the same panel offers a PowerShell command. It runs [`public/scan.ps1`](public/scan.ps1), then **Paste scan** brings the result into Orbit. It still needs the Windows PC that runs HSR and one Administrator prompt.
+Without the local server, the same panel offers a PowerShell command. It runs [`public/scan.ps1`](public/scan.ps1), then **Paste scan** brings the result into Orbit. It still needs the Windows PC that runs HSR and one Administrator prompt. It uses the newest compatible Reliquary release; set `$env:ORBIT_SCANNER_AUTO_UPDATE = 'off'` in that PowerShell window first to use the version reviewed with Orbit.
 
 ### Scanner updates
 

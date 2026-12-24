@@ -394,7 +394,7 @@ test('the scan command carries the reviewed engine and the same Administrator he
   assert.match(scanScript, /^[\x00-\x7f]*$/);
 });
 // Runs the real script text the way the copied command does. Network, elevation and clipboard are replaced.
-async function runScanCommand(t, { state, denied = false, latest = null, tamper = false, clipboard = true }) {
+async function runScanCommand(t, { state, denied = false, latest = null, tamper = false, clipboard = true, live = false, updates = '' }) {
   const root = await workspace(t);
   await mkdir(join(root, 'Downloads')); await mkdir(join(root, 'temp'));
   const baseline = Buffer.from('baseline engine');
@@ -406,9 +406,16 @@ async function runScanCommand(t, { state, denied = false, latest = null, tamper 
   await writeFile(join(root, 'script.ps1'), script); await writeFile(join(root, 'export.json'), export4);
   await writeFile(join(root, 'baseline.bin'), tamper ? 'baseline-engine' : baseline); await writeFile(join(root, 'latest.bin'), latest?.bytes ?? '');
   await writeFile(join(root, 'release.json'), JSON.stringify({ tag_name: 'v99.0.0', draft: false, prerelease: false, assets: latest ? [{ name: ENGINE.name, size: latest.bytes.length, digest: `sha256:${latest.digest ?? digest(latest.bytes)}` }] : [] }));
+  // Reports its stages the way the real helper does: a temporary file moved over the old one.
+  await writeFile(join(root, 'helper.ps1'), `param($run)
+$ErrorActionPreference = 'Stop'
+function Write-State($state) { [IO.File]::WriteAllText("$run\\status.tmp", '{"state":"' + $state + '","reason":""}'); Move-Item -LiteralPath "$run\\status.tmp" -Destination "$run\\status.json" -Force }
+Write-State 'starting'; Start-Sleep -Milliseconds 700
+Write-State 'capturing'; Start-Sleep -Milliseconds 1200
+Copy-Item (Join-Path $PSScriptRoot 'export.json') "$run\\output.json"; Write-State 'complete'`);
   const harness = `
 $root = '${root.replaceAll("'", "''")}'
-$env:USERPROFILE = $root; $env:TEMP = Join-Path $root 'temp'; $env:TMP = $env:TEMP
+$env:USERPROFILE = $root; $env:TEMP = Join-Path $root 'temp'; $env:TMP = $env:TEMP; $env:ORBIT_SCANNER_AUTO_UPDATE = '${updates}'
 function Invoke-RestMethod { ${latest ? "[IO.File]::ReadAllText((Join-Path $root 'release.json')) | ConvertFrom-Json" : "throw 'offline'"} }
 function Invoke-WebRequest { param([switch]$UseBasicParsing, $Uri, $OutFile) Write-Host "GET $Uri"; Copy-Item (Join-Path $root $(if ($Uri -like '*v99.0.0*') { 'latest.bin' } else { 'baseline.bin' })) $OutFile }
 function Start-Process { param($FilePath, $Verb, $WindowStyle, [switch]$PassThru, $ArgumentList)
@@ -417,6 +424,7 @@ function Start-Process { param($FilePath, $Verb, $WindowStyle, [switch]$PassThru
   $settings = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($ArgumentList[-1])) | ConvertFrom-Json
   Write-Host "ENGINE $([IO.File]::ReadAllText($settings.engine).Substring(0, 8))"
   if (-not (Test-Path -LiteralPath $ArgumentList[5].Trim('"'))) { throw 'worker missing' }
+  ${live ? "return Microsoft.PowerShell.Management\\Start-Process -FilePath $FilePath -WindowStyle Hidden -PassThru -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ('\"' + (Join-Path $root 'helper.ps1') + '\"'), ('\"' + $settings.directory + '\"'))" : ''}
   Copy-Item (Join-Path $root 'export.json') (Join-Path $settings.directory 'output.json')
   [IO.File]::WriteAllText((Join-Path $settings.directory 'status.json'), '${JSON.stringify(state ?? {})}')
   [pscustomobject]@{ Handle = 1; HasExited = $true } }
@@ -455,4 +463,12 @@ test('scan command never elevates an altered engine and copies nothing after a f
 test('scan command points to the saved file when the clipboard is blocked', windowsOnly, async t => {
   const run = await runScanCommand(t, { state: { state: 'complete' }, clipboard: false });
   assert.match(run.out, /Import the file below/); assert.equal(run.saved, run.export4);
+});
+test('scan command follows a running helper and says when to enter the game', windowsOnly, async t => {
+  const run = await runScanCommand(t, { live: true });
+  assert.match(run.out, /approve the Windows prompt[\s\S]*Listening\. Enter the game now[\s\S]*choose Paste scan/, run.out);
+  assert.equal(run.copied, run.export4);
+});
+test('scan command keeps the reviewed engine when updates are off', windowsOnly, async t => {
+  assert.match((await runScanCommand(t, { state: { state: 'complete' }, latest: { bytes: markers }, updates: 'off' })).out, /ENGINE baseline/);
 });
